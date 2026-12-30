@@ -17,13 +17,13 @@ import org.springframework.web.bind.annotation.*;
 
 @Document(collection="marketplace_settings") class OrderSettings {
  @Id String id="commission"; BigDecimal minimum=new BigDecimal("100"),first=new BigDecimal("150"),second=new BigDecimal("550"),rate1=new BigDecimal("4"),rate2=new BigDecimal("5"),rate3=new BigDecimal("6");
- static BigDecimal minimumValue(){return new BigDecimal("100");} // default for Phase 4 cart; checkout uses persisted setting
+ public BigDecimal getMinimum(){return minimum;} public BigDecimal getFirst(){return first;} public BigDecimal getSecond(){return second;} public BigDecimal getRate1(){return rate1;} public BigDecimal getRate2(){return rate2;} public BigDecimal getRate3(){return rate3;} static BigDecimal minimumValue(){return new BigDecimal("100");} // default for Phase 4 cart; checkout uses persisted setting
  BigDecimal rate(BigDecimal total){return total.compareTo(first)<=0?rate1:total.compareTo(second)<=0?rate2:rate3;}
 }
 interface SettingsRepo extends MongoRepository<OrderSettings,String>{}
 @Document(collection="orders") class FreshOrder {
  @Id String id; String customer,vendor,shop,fulfilment,address,paymentAddress,paymentMethod,paymentStatus="PENDING",status="PLACED",reference,settlementStatus="NOT_DUE",settlementNote; List<Cart.Line> lines; BigDecimal total,rate,commission; Instant created=Instant.now(),updated=created;
-}
+ public String getId(){return id;} public String getStatus(){return status;} public String getPaymentStatus(){return paymentStatus;} public String getShop(){return shop;} public String getAddress(){return address;} public String getPaymentAddress(){return paymentAddress;} public String getReference(){return reference;} public String getPaymentMethod(){return paymentMethod;} public String getFulfilment(){return fulfilment;} public String getSettlementStatus(){return settlementStatus;} public String getSettlementNote(){return settlementNote;} public List<Cart.Line> getLines(){return lines;} public BigDecimal getTotal(){return total;} public BigDecimal getRate(){return rate;} public BigDecimal getCommission(){return commission;}}
 interface FreshOrderRepo extends MongoRepository<FreshOrder,String>{List<FreshOrder> findByCustomerOrderByCreatedDesc(String customer); List<FreshOrder> findByVendorOrderByCreatedDesc(String vendor); List<FreshOrder> findAllByOrderByCreatedDesc();}
 @Controller class Commerce {
  final FreshOrderRepo orders; final SettingsRepo settings; final ShopRepository shops; final ProduceRepo produce; final VendorProductRepo products; final MongoTemplate mongo;
