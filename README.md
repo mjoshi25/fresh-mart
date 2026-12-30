@@ -28,3 +28,12 @@ Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render bef
 - Admin `/admin/commissions` configures minimum and three contiguous slabs (defaults ₹100, ₹150, ₹550 and 4%, 5%, 6%). Completed orders become due; admin records per-order settlement reference. No payment gateway, WhatsApp, delivery fee calculation, refunds, stock decrement or automated settlement reminders are included.
 - Vendor configures a direct UPI ID on shop profile; customer sees it only after vendor acceptance. Delivery address is collected; delivery availability/charges must be confirmed separately and are not calculated.
 - No new environment variables. Preserve existing MongoDB collections. Existing Phase 4 session carts are not migrated. Test with a fresh login after deployment.
+
+## Phase 7 — Common product images and marketplace information
+- Admin manages one image per common catalogue item at `/admin/catalogue`. Customer and vendor product cards share the image; vendors do not need to upload photos.
+- 13 bundled, generated WebP produce images are included for the seeded catalogue. New products use a local placeholder until an image is uploaded.
+- Optional Cloudinary upload accepts JPG, PNG and WebP up to 3 MB. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in Render if custom uploads are required. Do not commit credentials. Existing bundled images work without Cloudinary.
+- Cloudinary URLs use automatic format/quality and 600px width. Reset restores the bundled image or generic placeholder. Reset/replacement does not delete old Cloudinary assets; manage unused assets in Cloudinary.
+- Images appear on admin catalogue, vendor products, customer browse and cart. Product image is common, not vendor-specific.
+- Public `/info` explains shopping, direct payment and vendor onboarding. Existing customer/vendor order history remains unchanged. No in-app support ticket workflow is included in this release.
+- No database migration or mandatory new environment variables. Verify image upload, fallback, role access and existing order flows before deployment.
