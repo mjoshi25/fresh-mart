@@ -11,7 +11,8 @@
 .product-grid article form{margin-top:auto}
 .product-grid input[type=file]{font-size:13px;max-width:100%}
 @media(max-width:600px){.item-image{height:145px}}
-.cart-item-image{width:90px;height:75px;object-fit:contain;float:left;margin:0 16px 8px 0;border-radius:8px;background:white}\n
+.cart-item-image{width:90px;height:75px;object-fit:contain;float:left;margin:0 16px 8px 0;border-radius:8px;background:white}
+
 /* Phase 8 responsive authentication */
 body.auth-v2{min-height:100vh;display:grid;align-content:center;gap:18px;padding:24px;background:radial-gradient(circle at 10% 10%,#dcefe0,transparent 40%),#f3f8f3}
 .auth-v2 .auth-shell{width:min(960px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid #dce8df;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #173c2915}
@@ -32,3 +33,37 @@ body.auth-v2{min-height:100vh;display:grid;align-content:center;gap:18px;padding
 .app-header .header-logout button,header .header-logout button{background:transparent;color:#176b3a;border:1px solid #a8cbb2;padding:8px 14px;font-size:14px;white-space:nowrap}
 .app-header .header-logout button:hover,header .header-logout button:hover{background:#176b3a;color:#fff}
 @media(max-width:600px){.app-header{flex-wrap:wrap;gap:8px}.app-header .brand{flex:1 0 100%}.app-header .header-logout{margin-left:auto}.app-header .header-logout button{padding:7px 10px}.auth-v2 .auth-brand img{width:64px;height:64px;border-radius:14px}}
+
+/* Phase 10: shared controls and navigation */
+:root{--control-green:#176b3a;--control-hover:#10532c;--control-soft:#eaf5ed;--control-border:#c9dfcf;--control-danger:#a52c36;--control-danger-soft:#fff0f1}
+button,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border:1px solid transparent;border-radius:10px;font-size:14px;font-weight:650;line-height:1.35;transition:background-color .16s,border-color .16s,box-shadow .16s,transform .16s;cursor:pointer}
+button:not(:disabled):hover,.btn:hover{background:var(--control-hover);color:#fff;box-shadow:0 4px 10px #176b3a22;transform:translateY(-1px);text-decoration:none}
+button:active,.btn:active{transform:translateY(0)}
+button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;transform:none}
+button.secondary,.btn.secondary{background:var(--control-soft);border-color:var(--control-border);color:var(--control-green)}
+button.secondary:not(:disabled):hover,.btn.secondary:hover{background:#dcefe2;border-color:#7eb18c;color:var(--control-hover)}
+button.danger,.btn.danger{background:var(--control-danger);color:white}
+button.danger:hover,.btn.danger:hover{background:#87212a;color:white}
+button.danger.secondary,.btn.danger.secondary{background:var(--control-danger-soft);border-color:#efc5c9;color:var(--control-danger)}
+button.danger.secondary:hover,.btn.danger.secondary:hover{background:#f9dfe2;color:#87212a}
+a:not(.btn):not(.brand):not(.auth-brand){color:#176b3a;text-underline-offset:3px}
+a:not(.btn):not(.brand):not(.auth-brand):hover{color:#10532c}
+.app-header>a:not(.brand),header>a:not(.brand){padding:9px 14px;border-radius:9px;font-weight:600;white-space:nowrap}
+.app-header>a:not(.brand):hover,header>a:not(.brand):hover{background:var(--control-soft);text-decoration:none}
+.sidebar{display:flex;flex-direction:column;gap:4px}
+.sidebar a{display:block;padding:11px 12px;border:1px solid transparent;border-radius:9px;color:#53665a!important;font-size:14px;line-height:1.4}
+.sidebar a:hover,.sidebar a:focus-visible{background:var(--control-soft);border-color:var(--control-border);color:var(--control-hover)!important;text-decoration:none}
+.sidebar a[aria-current=page]{background:#e0f0e4;color:var(--control-hover)!important;border-color:#c3ddca}
+.filters a{font-weight:600;font-size:14px;transition:background .16s,color .16s}
+.page-footer a{display:inline-block;padding:4px 7px;border-radius:6px;font-weight:550}
+.page-footer a:hover{background:var(--control-soft);text-decoration:none}
+.product-grid article button{width:100%}
+.product-grid article form{width:100%}
+.product-grid article form+form{margin-top:4px}
+.product-grid article label{font-size:13px;color:var(--muted)}
+.catalogue-add{display:grid;grid-template-columns: minmax(180px,1.5fr) minmax(120px,1fr) minmax(100px,.65fr) auto;gap:12px;align-items:end}
+.catalogue-add input,.catalogue-add select{max-width:none!important;width:100%!important;margin:0!important;min-width:0}
+.catalogue-add button{white-space:nowrap}
+@media(max-width:900px){.catalogue-add{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogue-add button{width:100%}}
+@media(max-width:720px){.sidebar{flex-direction:row;gap:6px;position:static}.sidebar a{flex:none;padding:9px 12px}.app-header{gap:8px}.app-header>a:not(.brand){padding:8px 10px}.product-grid article button{min-height:44px}}
+@media(max-width:480px){.catalogue-add{grid-template-columns:1fr}.catalogue-add button{width:100%}.actions button{max-width:100%}.product-grid article{padding:16px}.app-header .header-logout button{min-height:40px}}
