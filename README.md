@@ -50,3 +50,5 @@ Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render bef
 - Fixed nullable cart query parameter checks that caused the reported Thymeleaf exception.
 - Added a branded access-denied page; existing CUSTOMER, VENDOR and ADMIN route restrictions remain enforced.
 - No database schema changes. Static template, route and archive checks performed; Maven and live browser tests unavailable in this environment.
+
+Phase 14: fixes Thymeleaf fragment precedence by moving conditional/role checks onto th:block wrappers, preserving role-specific navigation and full-width content layout.
