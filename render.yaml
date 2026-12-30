@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: asmj-freshmart
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx300m
