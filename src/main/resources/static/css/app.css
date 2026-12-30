@@ -78,3 +78,6 @@ a:not(.btn):not(.brand):not(.auth-brand):hover{color:#10532c}
 @media(max-width:720px){.browse-shell{grid-template-columns:minmax(0,1fr);gap:16px}.browse-shell>.sidebar+.browse-main{grid-column:1}.browse-shell>.sidebar{display:flex;flex-direction:row;overflow-x:auto}}
 
 .continue-shopping{display:inline-flex;margin:0 0 1rem;align-items:center}.browse-grid select,.shell main select{max-width:100%}
+
+/* Phase 18 checkout */
+.checkout-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}.checkout-actions button{min-height:44px}.panel #clear-cart-form:empty{display:none}#pickup-fields label,#delivery-fields label{display:block;margin:12px 0}#pickup-fields input,#pickup-fields select,#delivery-fields input{width:100%;min-height:44px}.pickup-help{font-size:.85rem;color:#53695c}#pickup-fields[hidden],#delivery-fields[hidden]{display:none!important}@media(max-width:480px){.checkout-actions{display:grid;grid-template-columns:1fr 1fr}.checkout-actions button{width:100%}}
