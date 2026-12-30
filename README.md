@@ -52,3 +52,10 @@ Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render bef
 - No database schema changes. Static template, route and archive checks performed; Maven and live browser tests unavailable in this environment.
 
 Phase 14: fixes Thymeleaf fragment precedence by moving conditional/role checks onto th:block wrappers, preserving role-specific navigation and full-width content layout.
+
+## Phase 19 – Order tracking and responsive decisions
+- New orders get an atomic MongoDB counter-based tracking ID `FM-000001-9876543210` using the registered customer mobile. The original UUID remains the internal key and existing orders retain their UUID display.
+- The customer, vendor and admin commission screens display the tracking ID; action routes continue to use the internal ID.
+- Vendor accept/reject share one CSRF-protected form and align horizontally on desktop and mobile (stack only at extremely narrow widths). Rejection has distinct styling.
+- Counter gaps can occur when checkout races or an insert fails; numbers are unique, not guaranteed gap-free. The full customer mobile is visible on authorized order pages; treat it as personal data.
+- No new environment variables or data migration. Verify new checkout, duplicate submissions, legacy orders, mobile layout and vendor decisions against the deployed database before production use.
