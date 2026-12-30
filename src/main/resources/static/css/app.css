@@ -76,3 +76,5 @@ a:not(.btn):not(.brand):not(.auth-brand):hover{color:#10532c}
 .browse-shell>.browse-main{grid-column:1 / -1;min-width:0}
 .browse-shell>.sidebar+.browse-main{grid-column:2}
 @media(max-width:720px){.browse-shell{grid-template-columns:minmax(0,1fr);gap:16px}.browse-shell>.sidebar+.browse-main{grid-column:1}.browse-shell>.sidebar{display:flex;flex-direction:row;overflow-x:auto}}
+
+.continue-shopping{display:inline-flex;margin:0 0 1rem;align-items:center}.browse-grid select,.shell main select{max-width:100%}
