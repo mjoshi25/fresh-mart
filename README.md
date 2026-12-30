@@ -22,3 +22,9 @@ Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render bef
 - Public draft privacy policy at /privacy. Operator contact details and legal review are required before launch.
 - Session cart, one vendor per cart, integer quantity per catalogue unit, current-price recalculation and ₹100 minimum subtotal display. Checkout and order persistence are Phase 5.
 - Existing Render configuration is retained; no new environment variables.
+
+## Phases 5–6
+- Session cart checkout persists immutable order line prices and commission rate snapshots. Customer/vendor order history, cancellation before acceptance, vendor acceptance/rejection/completion, direct UPI reference reporting and vendor verification, and cash collection on completion are included.
+- Admin `/admin/commissions` configures minimum and three contiguous slabs (defaults ₹100, ₹150, ₹550 and 4%, 5%, 6%). Completed orders become due; admin records per-order settlement reference. No payment gateway, WhatsApp, delivery fee calculation, refunds, stock decrement or automated settlement reminders are included.
+- Vendor configures a direct UPI ID on shop profile; customer sees it only after vendor acceptance. Delivery address is collected; delivery availability/charges must be confirmed separately and are not calculated.
+- No new environment variables. Preserve existing MongoDB collections. Existing Phase 4 session carts are not migrated. Test with a fresh login after deployment.
