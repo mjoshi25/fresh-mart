@@ -37,3 +37,9 @@ Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render bef
 - Images appear on admin catalogue, vendor products, customer browse and cart. Product image is common, not vendor-specific.
 - Public `/info` explains shopping, direct payment and vendor onboarding. Existing customer/vendor order history remains unchanged. No in-app support ticket workflow is included in this release.
 - No database migration or mandatory new environment variables. Verify image upload, fallback, role access and existing order flows before deployment.
+
+## Phase 12
+- Public and customer catalogue use a dedicated full-width responsive layout, not the dashboard sidebar grid.
+- Wide search, category filters, result counts and distinct empty/no-match states.
+- Product availability remains limited to approved vendors, active catalogue entries and in-stock offers.
+- No database migration. Verify catalogue on desktop/mobile and guest/customer sessions after deployment.
