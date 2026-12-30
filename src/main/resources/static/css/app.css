@@ -91,3 +91,5 @@ article form.vendor-order-actions .order-reject:hover{background:#a83c3c;color:#
 article form.vendor-order-actions button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:480px){article form.vendor-order-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}article form.vendor-order-actions button{width:100%;min-width:0;padding:10px 8px}}
 @media(max-width:280px){article form.vendor-order-actions{grid-template-columns:1fr}}
+
+[hidden]{display:none!important} details form{display:grid;gap:12px;margin:16px 0}.actions{display:flex;flex-wrap:wrap;gap:10px}
