@@ -13,3 +13,5 @@ Run `mvn spring-boot:run` and open http://localhost:8080.
 4. Deploy. Health check is /actuator/health.
 
 No WhatsApp integration or payment gateway is included. Phase 1 includes landing page, logo/favicon, registration, login, logout, and basic authenticated dashboard. Vendor approval, admin accounts, shopping, commission and legal pages remain future phases. Vendor registration does not yet establish an approved vendor shop.
+
+Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render before first deployment. The first admin is created on startup; public registration cannot create admins. Existing admin passwords are not reset from environment variables. Vendors submit shop profiles for admin review. Rejected vendors can revise and resubmit. Approved profiles are locked pending an admin editing workflow. Shopping and product visibility remain Phase 3+.

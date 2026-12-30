@@ -1,7 +1,8 @@
 package com.asmj.freshmart;
-import org.springframework.boot.SpringApplication;
+import org.springframework.boot.*;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -14,21 +15,29 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import java.util.Locale;
+import java.util.*;
 
 @SpringBootApplication public class FreshMart {
  public static void main(String[] args){SpringApplication.run(FreshMart.class,args);}
  @Bean PasswordEncoder encoder(){return new BCryptPasswordEncoder();}
  @Bean UserDetailsService users(AccountRepository repo){return email->repo.findByEmail(email.trim().toLowerCase(Locale.ROOT)).map(a->User.withUsername(a.email).password(a.password).roles(a.role).build()).orElseThrow(()->new UsernameNotFoundException(email));}
- @Bean SecurityFilterChain security(HttpSecurity http)throws Exception{return http.authorizeHttpRequests(a->a.requestMatchers("/","/login","/register","/images/**","/actuator/health").permitAll().anyRequest().authenticated()).formLogin(f->f.loginPage("/login").defaultSuccessUrl("/dashboard",true).permitAll()).logout(l->l.logoutSuccessUrl("/" )).build();}
+ @Bean SecurityFilterChain security(HttpSecurity http)throws Exception{return http.authorizeHttpRequests(a->a.requestMatchers("/","/login","/register","/images/**","/actuator/health").permitAll().requestMatchers("/admin/**").hasRole("ADMIN").requestMatchers("/vendor/**").hasRole("VENDOR").anyRequest().authenticated()).formLogin(f->f.loginPage("/login").defaultSuccessUrl("/dashboard",true).permitAll()).logout(l->l.logoutSuccessUrl("/")).build();}
+ @Bean CommandLineRunner bootstrap(AccountRepository repo,PasswordEncoder encoder,@Value("${freshmart.admin.email:}") String email,@Value("${freshmart.admin.password:}") String password){return args->{if(email.isBlank()&&password.isBlank())return;if(email.isBlank()||password.length()<12)throw new IllegalStateException("Configure ADMIN_EMAIL and a password of at least 12 characters");String key=email.trim().toLowerCase(Locale.ROOT);Account existing=repo.findByEmail(key).orElse(null);if(existing==null)repo.save(new Account("Marketplace Admin",key,encoder.encode(password),"ADMIN"));else if(!"ADMIN".equals(existing.role))throw new IllegalStateException("Configured admin email belongs to a non-admin account");};}
 }
 @Document(collection="accounts") class Account { @Id String id; String name; @Indexed(unique=true) String email; String password; String role; Account(String name,String email,String password,String role){this.name=name;this.email=email;this.password=password;this.role=role;} }
-interface AccountRepository extends MongoRepository<Account,String>{java.util.Optional<Account> findByEmail(String email);}
+interface AccountRepository extends MongoRepository<Account,String>{Optional<Account> findByEmail(String email);}
+@Document(collection="shops") class Shop { @Id String ownerEmail; String shopName,phone,address,pincode,description,status,reviewNote; java.time.Instant updatedAt; Shop(String ownerEmail){this.ownerEmail=ownerEmail;this.status="DRAFT";} }
+interface ShopRepository extends MongoRepository<Shop,String>{}
 @Controller class Pages {
- private final AccountRepository repo; private final PasswordEncoder encoder; Pages(AccountRepository repo,PasswordEncoder encoder){this.repo=repo;this.encoder=encoder;}
+ private final AccountRepository repo; private final ShopRepository shops; private final PasswordEncoder encoder; Pages(AccountRepository repo,ShopRepository shops,PasswordEncoder encoder){this.repo=repo;this.shops=shops;this.encoder=encoder;}
  @GetMapping("/") String home(){return "home";}
  @GetMapping("/login") String login(){return "login";}
  @GetMapping("/register") String register(){return "register";}
  @PostMapping("/register") String register(@RequestParam String name,@RequestParam String email,@RequestParam String password,@RequestParam String role,@RequestParam(required=false) String terms,Model m){email=email.trim().toLowerCase(Locale.ROOT);if(name.isBlank()||!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")||password.length()<8||!(role.equals("CUSTOMER")||role.equals("VENDOR"))||terms==null){m.addAttribute("error","Enter valid details, an 8-character password and accept the terms.");return "register";}if(repo.findByEmail(email).isPresent()){m.addAttribute("error","Email already registered.");return "register";}try{repo.save(new Account(name.trim(),email,encoder.encode(password),role));}catch(org.springframework.dao.DuplicateKeyException e){m.addAttribute("error","Email already registered.");return "register";}return "redirect:/login?registered";}
- @GetMapping("/dashboard") String dashboard(java.security.Principal principal,Model m){Account a=repo.findByEmail(principal.getName()).orElseThrow();m.addAttribute("account",a);return "dashboard";}
+ @GetMapping("/dashboard") String dashboard(java.security.Principal p){Account a=repo.findByEmail(p.getName()).orElseThrow();return "redirect:"+(a.role.equals("ADMIN")?"/admin/vendors":a.role.equals("VENDOR")?"/vendor/shop":"/customer");}
+ @GetMapping("/customer") String customer(java.security.Principal p,Model m){m.addAttribute("account",repo.findByEmail(p.getName()).orElseThrow());return "dashboard";}
+ @GetMapping("/vendor/shop") String shop(java.security.Principal p,Model m){Shop s=shops.findById(p.getName()).orElseGet(()->new Shop(p.getName()));m.addAttribute("shop",s);return "shop";}
+ @PostMapping("/vendor/shop") String saveShop(java.security.Principal p,@RequestParam String shopName,@RequestParam String phone,@RequestParam String address,@RequestParam String pincode,@RequestParam(defaultValue="") String description,@RequestParam(defaultValue="save") String action,Model m){Shop s=shops.findById(p.getName()).orElseGet(()->new Shop(p.getName()));if(s.status.equals("APPROVED")){m.addAttribute("shop",s);m.addAttribute("error","Approved profiles cannot be edited here. Contact admin for changes.");return "shop";}if(shopName.isBlank()||shopName.length()>100||!phone.matches("[6-9][0-9]{9}")||address.isBlank()||address.length()>300||!pincode.matches("[0-9]{6}")||description.length()>500||!Set.of("save","submit").contains(action)){m.addAttribute("shop",s);m.addAttribute("error","Enter a shop name, 10-digit mobile number, address and 6-digit PIN code.");return "shop";}s.shopName=shopName.trim();s.phone=phone;s.address=address.trim();s.pincode=pincode;s.description=description.trim();s.status=action.equals("submit")?"PENDING":"DRAFT";s.reviewNote=null;s.updatedAt=java.time.Instant.now();shops.save(s);return "redirect:/vendor/shop?saved";}
+ @GetMapping("/admin/vendors") String vendors(@RequestParam(required=false) String status,Model m){List<Shop> all=shops.findAll();m.addAttribute("shops",all.stream().filter(s->status==null||status.isBlank()||s.status.equals(status)).sorted(Comparator.comparing((Shop s)->s.updatedAt,Comparator.nullsLast(Comparator.reverseOrder()))).toList());m.addAttribute("total",all.size());m.addAttribute("pending",all.stream().filter(s->s.status.equals("PENDING")).count());m.addAttribute("approved",all.stream().filter(s->s.status.equals("APPROVED")).count());m.addAttribute("rejected",all.stream().filter(s->s.status.equals("REJECTED")).count());return "vendors";}
+ @PostMapping("/admin/vendors/{email}") String review(@PathVariable String email,@RequestParam String decision,@RequestParam(defaultValue="") String note){Shop s=shops.findById(email).orElseThrow();if(!s.status.equals("PENDING"))return "redirect:/admin/vendors?stale";if(decision.equals("reject")&&(note.isBlank()||note.length()>300))return "redirect:/admin/vendors?reason";if(!Set.of("approve","reject").contains(decision))return "redirect:/admin/vendors?stale";s.status=decision.equals("approve")?"APPROVED":"REJECTED";s.reviewNote=note.trim();s.updatedAt=java.time.Instant.now();shops.save(s);return "redirect:/admin/vendors?updated";}
 }
