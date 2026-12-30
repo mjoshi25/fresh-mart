@@ -43,3 +43,10 @@ Phase 2: Configure ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) on Render bef
 - Wide search, category filters, result counts and distinct empty/no-match states.
 - Product availability remains limited to approved vendors, active catalogue entries and in-stock offers.
 - No database migration. Verify catalogue on desktop/mobile and guest/customer sessions after deployment.
+
+## Phase 13 – Role navigation and cart recovery
+- Centralized role-specific sidebars. Customers see Browse products, My orders and My cart only; vendors and admins see their respective menus.
+- Restored customer sidebar on the authenticated catalogue; guests retain the full-width catalogue.
+- Fixed nullable cart query parameter checks that caused the reported Thymeleaf exception.
+- Added a branded access-denied page; existing CUSTOMER, VENDOR and ADMIN route restrictions remain enforced.
+- No database schema changes. Static template, route and archive checks performed; Maven and live browser tests unavailable in this environment.
