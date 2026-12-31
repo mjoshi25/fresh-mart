@@ -85,3 +85,11 @@ Phase 27 build correction: renamed duplicate-order local variable to avoid colli
 - Added customer/vendor benefits and shopping steps. Existing payment, commission, checkout and security rules are unchanged.
 - Featured offers are alphabetically selected (maximum six), not ranked or sponsored. Conversion analytics and FAQ were deferred; no tracking or unverified claims added.
 - Maven, browser, MongoDB and deployment tests not run in this environment.
+
+
+## Phase 30 — Vendor registration numbers
+- Vendors receive a permanent FM-REG-000001 style public reference; customers and administrators do not consume sequence values.
+- Startup creates a partial unique MongoDB index and assigns missing numbers to existing vendors in account-ID order. The atomic counter is shared across instances; existing numbers are preserved and sequence gaps are expected.
+- Public catalogue and cart links use the registration number. Legacy email and vendorId URLs redirect to the new URL. Invalid references return an empty scoped catalogue.
+- Admin vendor search accepts shop name or registration number; vendor profile and admin lists show the reference.
+- The deployment MongoDB user needs permission to create indexes and update accounts/counters. Back up the database before production deployment. Startup migration requires MongoDB connectivity. Internal relationships remain unchanged.
