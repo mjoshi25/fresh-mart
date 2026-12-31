@@ -128,3 +128,8 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Corrected notification feed to use MongoTemplate.find(Query, FreshOrder.class).
 - Preserved the existing query, sorting, and 50-order limit.
 - Maven compilation and live MongoDB/browser tests were not run in this environment.
+
+## Runtime and navigation correction
+- Added public FreshOrder getters for created, updated and customer, required by Thymeleaf order and notification templates.
+- Added a shared branded header to authenticated application pages, including mobile role-based navigation and favicon coverage.
+- Existing order/payment actions and data are unchanged. Verify notification, vendor order and vendor payment pages with existing records after deployment.
