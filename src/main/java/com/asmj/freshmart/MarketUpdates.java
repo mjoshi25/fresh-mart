@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
  @Id String code; BigDecimal amount,minimum; LocalDate expires; boolean active; Set<String> vendors=new HashSet<>();
  public String getCode(){return code;} public BigDecimal getAmount(){return amount;} public BigDecimal getMinimum(){return minimum;} public LocalDate getExpires(){return expires;} public boolean isActive(){return active;} public Set<String> getVendors(){return vendors;}
 }
-@Document(collection="notification_reads") class NotificationRead { @Id String user; Instant seen; NotificationRead(String u,Instant s){user=u;seen=s;} }
+@Document(collection="notification_reads") class NotificationRead { @Id String user; Instant seen; NotificationRead() {} NotificationRead(String user, Instant seen){this.user=user;this.seen=seen;} }
 @Controller class MarketUpdates {
  final MongoTemplate db; final FreshOrderRepo orders; final ShopRepository shops;
  MarketUpdates(MongoTemplate db,FreshOrderRepo orders,ShopRepository shops){this.db=db;this.orders=orders;this.shops=shops;}
