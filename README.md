@@ -74,3 +74,5 @@ No serviceable PIN configuration is required for ordering. Unmatched PIN codes d
 
 ## Phase 27 – saved customer checkout address
 The customer account address pre-fills checkout. A successful new order updates only the five saved address fields, including clearing a removed landmark. Pickup and delivery orders both update the customer location; the separate delivery destination remains per-order only. Each order retains its own customer address snapshot. Duplicate order submissions do not overwrite the latest saved address.
+
+Phase 27 build correction: renamed duplicate-order local variable to avoid collision with existing checkout variable.
