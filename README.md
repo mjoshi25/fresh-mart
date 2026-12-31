@@ -133,3 +133,9 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Added public FreshOrder getters for created, updated and customer, required by Thymeleaf order and notification templates.
 - Added a shared branded header to authenticated application pages, including mobile role-based navigation and favicon coverage.
 - Existing order/payment actions and data are unchanged. Verify notification, vendor order and vendor payment pages with existing records after deployment.
+
+## Mobile navigation correction
+- Replaced stretched nested mobile sidebar styling with a compact single-column menu.
+- Removed duplicate page sidebar on mobile; desktop sidebar remains available.
+- Menu scrolls independently with viewport-bounded height and accessible native details toggle.
+- Static CSS and template checks only; browser/device testing and Maven build were not performed.
