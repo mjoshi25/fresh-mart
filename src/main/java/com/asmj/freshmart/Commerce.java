@@ -50,7 +50,13 @@ interface FreshOrderRepo extends MongoRepository<FreshOrder,String>{List<FreshOr
  private void saveCustomerLocation(String email,FreshOrder order){mongo.updateFirst(Query.query(Criteria.where("email").is(email)),new Update().set("address",order.customerAddress).set("landmark",order.customerLandmark).set("city",order.customerCity).set("state",order.customerState).set("pincode",order.customerPincode),Account.class);}
  @GetMapping("/customer/orders") String customer(Principal p,Model m){m.addAttribute("vendorView",false);m.addAttribute("orders",orders.findByCustomerOrderByCreatedDesc(p.getName()));return "orders";}
  @GetMapping("/customer/payments") String customerPayments(Principal p,Model m){m.addAttribute("vendorView",false);m.addAttribute("paymentHistoryView",true);m.addAttribute("orders",orders.findByCustomerOrderByCreatedDesc(p.getName()));return "orders";}
- @GetMapping("/vendor/orders") String vendor(Principal p,Model m){m.addAttribute("vendorView",true);m.addAttribute("orders",orders.findByVendorOrderByCreatedDesc(p.getName()));return "orders";}
+ @GetMapping("/vendor/orders") String vendor(Principal p,Model m,@RequestParam(defaultValue="") String status,@RequestParam(defaultValue="") String q){
+ String filter=Set.of("PLACED","ACCEPTED","COMPLETED","REJECTED","CANCELLED").contains(status)?status:"";
+ String search=q.trim().toLowerCase(Locale.ROOT);
+ List<FreshOrder> all=orders.findByVendorOrderByCreatedDesc(p.getName());
+ m.addAttribute("vendorView",true);m.addAttribute("orderFilter",filter);m.addAttribute("orderSearch",q);
+ m.addAttribute("orderCounts",Map.of("PLACED",all.stream().filter(o->"PLACED".equals(o.status)).count(),"ACCEPTED",all.stream().filter(o->"ACCEPTED".equals(o.status)).count(),"COMPLETED",all.stream().filter(o->"COMPLETED".equals(o.status)).count()));
+ m.addAttribute("orders",all.stream().filter(o->filter.isEmpty()||filter.equals(o.status)).filter(o->search.isEmpty()||java.util.stream.Stream.of(o.trackingId,o.shop,o.customer,o.customerPincode).filter(Objects::nonNull).anyMatch(v->v.toLowerCase(Locale.ROOT).contains(search))).toList());return "orders";}
  static Update payment(String status,String note){Instant now=Instant.now();return new Update().set("paymentStatus",status).set("paymentNote",note).set("paymentUpdated",now).push("paymentHistory",new PaymentEvent(status,note,now));}
  @GetMapping("/vendor/payments") String payments(Principal p,Model m){m.addAttribute("vendorView",true);m.addAttribute("paymentHistoryView",true);m.addAttribute("orders",orders.findByVendorOrderByCreatedDesc(p.getName()));return "orders";}
  @PostMapping("/customer/orders/{id}/payment") String report(Principal p,@PathVariable String id,@RequestParam String reference,@RequestParam(required=false) MultipartFile proof) throws java.io.IOException {

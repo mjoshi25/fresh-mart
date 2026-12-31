@@ -53,6 +53,12 @@ interface VendorProductRepo extends MongoRepository<VendorProduct,String>{List<V
  }
  @GetMapping("/vendor/products") String vendor(Principal p,Model m){Shop s=shops.findById(p.getName()).orElseGet(()->new Shop(p.getName()));m.addAttribute("approved","APPROVED".equals(s.status));m.addAttribute("items",produce.findByActiveTrueOrderByNameAsc());Map<String,VendorProduct> saved=new HashMap<>();products.findByOwner(p.getName()).forEach(v->saved.put(v.productId,v));m.addAttribute("saved",saved);m.addAttribute("requests",requests.findAll().stream().filter(r->p.getName().equals(r.owner)).toList());return "products";}
  @PostMapping("/vendor/products/{id}") String save(Principal p,@PathVariable String id,@RequestParam BigDecimal price,@RequestParam(defaultValue="false") boolean inStock){Shop s=shops.findById(p.getName()).orElseGet(()->new Shop(p.getName()));if(!"APPROVED".equals(s.status))return "redirect:/vendor/products";if(price.signum()>0&&price.scale()<=2&&price.compareTo(new BigDecimal("100000"))<=0&&produce.findById(id).filter(i->i.active).isPresent())products.save(new VendorProduct(p.getName(),id,price,inStock));return "redirect:/vendor/products?saved";}
+ @PostMapping("/vendor/products/{id}/availability") String availability(Principal p,@PathVariable String id,@RequestParam boolean available,org.springframework.web.servlet.mvc.support.RedirectAttributes flash){
+ if(!"APPROVED".equals(shops.findById(p.getName()).map(s->s.status).orElse(""))){flash.addFlashAttribute("error","Your shop must be approved.");return "redirect:/vendor/products";}
+ String key=new VendorProduct(p.getName(),id,BigDecimal.ONE,false).id;
+ VendorProduct item=products.findById(key).filter(v->p.getName().equals(v.owner)).orElse(null);if(item!=null){item.inStock=available;products.save(item);}
+ flash.addFlashAttribute(item==null?"error":"notice",item==null?"Set a price and save the product before changing availability.":"Product availability updated.");return "redirect:/vendor/products";
+ }
  @GetMapping({"/customer/products","/products"}) String customer(Model m,@RequestParam(required=false) String vendorId,@RequestParam(required=false) String vendor){
  if(vendorId!=null&&!vendorId.isBlank()){String number=accounts.findById(vendorId).map(a->a.registrationNumber).orElse("invalid");return "redirect:/products?vendor="+number;}
  if(vendor!=null&&vendor.contains("@")){String number=accounts.findByEmail(vendor).map(a->a.registrationNumber).orElse("invalid");return "redirect:/products?vendor="+number;}

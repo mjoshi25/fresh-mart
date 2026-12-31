@@ -104,3 +104,9 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Customer payment history is available at `/customer/payments`; vendor payment history remains unchanged.
 - Order-scoped customer/vendor chat persists messages in MongoDB (`order_messages`). Only the order participants can view or send messages. Existing orders can be used to start a conversation.
 - Privacy page draft labels and release instructions removed from the public page. The legal policy still requires operator review before publication.
+
+## Phases 38–40: Operations management
+- Vendor order status/search filters and order summary counts; existing direct-payment and commission workflow retained.
+- Vendor inventory search, listed/availability filters and owner-scoped availability actions; quantity tracking remains out of scope.
+- Admin user role/search filters and customer/vendor counts; existing activation/suspension and vendor approval workflow retained.
+- Validate with `mvn test` and `mvn package`; smoke-test vendor orders, inventory, admin filters and direct-payment workflows against a test database.

@@ -30,3 +30,5 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8p
 .browse-tools{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}.browse-tools label{grid-column:1/-1}.browse-tools input[type=search]{margin:0}.browse-hero .btn{margin-top:14px}.browse-grid article{height:100%}.browse-grid article form{margin-top:auto}.browse-grid article form label{display:block}@media(max-width:760px){.browse-tools{grid-template-columns:1fr}.browse-tools label{grid-column:auto}}
 
 .dashboard-shopping{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0}.dashboard-shopping a{text-decoration:none}
+
+.management-summary{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}.management-summary span{padding:8px 12px;border:1px solid #dce6df;border-radius:8px}.management-filter{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}.management-filter label{flex:1;min-width:150px}.product-grid article form{margin-top:8px}
