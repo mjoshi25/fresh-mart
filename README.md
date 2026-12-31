@@ -97,3 +97,10 @@ Phase 27 build correction: renamed duplicate-order local variable to avoid colli
 
 ## Phase 32 — Public registration role script
 Spring Security explicitly permits unauthenticated GET access to /js/registration-role.js. The Phase 31 role synchronization and form retention are unchanged. Verify in an incognito browser that the script returns 200 and switching roles updates the address bar without submitting the form.
+
+## Phases 33–37: customer shopping and order chat
+- Customer dashboard provides direct shopping, cart, orders and payment history shortcuts.
+- Cart checkout adds guidance and preserves existing minimum, location and payment validation.
+- Customer payment history is available at `/customer/payments`; vendor payment history remains unchanged.
+- Order-scoped customer/vendor chat persists messages in MongoDB (`order_messages`). Only the order participants can view or send messages. Existing orders can be used to start a conversation.
+- Privacy page draft labels and release instructions removed from the public page. The legal policy still requires operator review before publication.
