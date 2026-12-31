@@ -5,6 +5,10 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Controller;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
@@ -24,7 +28,7 @@ interface VendorProductRepo extends MongoRepository<VendorProduct,String>{List<V
 @Controller class Catalogue {
  final ProduceRepo produce; final VendorProductRepo products; final ShopRepository shops; final ProduceImages images; final ProduceRequestRepo requests;
  Catalogue(ProduceRepo p,VendorProductRepo v,ShopRepository s,ProduceImages images,ProduceRequestRepo requests){produce=p;products=v;shops=s;this.images=images;this.requests=requests;}
- @Bean CommandLineRunner seedProduce(ProduceRepo p){return args->{for(String n:List.of("Potato","Onion","Tomato","Cabbage","Cauliflower","Brinjal","Ladyfinger","Green chilli","Coriander","Spinach","Carrot","Banana","Apple")){String id=n.toLowerCase(Locale.ROOT);if(!p.existsById(id))p.save(new Produce(n,List.of("Banana","Apple").contains(n)?"Fruits":"Vegetables",List.of("Cabbage","Cauliflower").contains(n)?"piece":n.equals("Coriander")?"bunch":"kg"));}};}
+ @Bean CommandLineRunner seedProduce(ProduceRepo p,MongoTemplate mongo){return args->{mongo.updateMulti(Query.query(Criteria.where("active").exists(false)),Update.update("active",true),Produce.class);for(String n:List.of("Potato","Onion","Tomato","Cabbage","Cauliflower","Brinjal","Ladyfinger","Green chilli","Coriander","Spinach","Carrot","Banana","Apple")){String id=n.toLowerCase(Locale.ROOT);if(!p.existsById(id))p.save(new Produce(n,List.of("Banana","Apple").contains(n)?"Fruits":"Vegetables",List.of("Cabbage","Cauliflower").contains(n)?"piece":n.equals("Coriander")?"bunch":"kg"));}};}
  @GetMapping("/admin/catalogue") String admin(Model m){m.addAttribute("items",produce.findAll());m.addAttribute("imageReady",images.ready());m.addAttribute("requests",requests.findAll());return "catalogue";}
  @PostMapping("/admin/catalogue") String add(@RequestParam String name,@RequestParam String category,@RequestParam String unit){name=name.trim();if(name.matches("[\\p{L} ]{2,50}")&&Set.of("Vegetables","Fruits").contains(category)&&Set.of("kg","piece","bunch").contains(unit)){Produce item=new Produce(name,category,unit);if(!produce.existsById(item.id))produce.save(item);}return "redirect:/admin/catalogue";}
  @PostMapping("/admin/catalogue/{id}/toggle") String toggle(@PathVariable String id){produce.findById(id).ifPresent(i->{i.active=!i.active;produce.save(i);});return "redirect:/admin/catalogue";}
@@ -44,7 +48,7 @@ interface VendorProductRepo extends MongoRepository<VendorProduct,String>{List<V
  @PostMapping("/admin/catalogue/requests/{id}") String review(@PathVariable String id,@RequestParam String decision,@RequestParam(defaultValue="") String note,org.springframework.web.servlet.mvc.support.RedirectAttributes flash){
  ProduceRequest r=requests.findById(id).orElse(null);
  if(r==null||!"PENDING".equals(r.status)||!Set.of("APPROVE","REJECT").contains(decision)){flash.addFlashAttribute("error","Request is no longer pending or decision is invalid.");return "redirect:/admin/catalogue";}
- if("APPROVE".equals(decision)){if(!produce.existsById(r.id)){Produce item=new Produce(r.name,r.category,r.unit);item.imageUrl=r.imageUrl;produce.save(item);}r.status="APPROVED";}else r.status="REJECTED";
+ if("APPROVE".equals(decision)){Produce item=produce.findById(r.id).orElseGet(()->new Produce(r.name,r.category,r.unit));item.active=true;if(item.imageUrl==null)item.imageUrl=r.imageUrl;produce.save(item);r.status="APPROVED";}else r.status="REJECTED";
  r.note=note.trim();requests.save(r);flash.addFlashAttribute("notice","Product request "+r.status.toLowerCase(Locale.ROOT)+".");return "redirect:/admin/catalogue";
  }
  @GetMapping("/vendor/products") String vendor(Principal p,Model m){Shop s=shops.findById(p.getName()).orElseGet(()->new Shop(p.getName()));m.addAttribute("approved","APPROVED".equals(s.status));m.addAttribute("items",produce.findByActiveTrueOrderByNameAsc());Map<String,VendorProduct> saved=new HashMap<>();products.findByOwner(p.getName()).forEach(v->saved.put(v.productId,v));m.addAttribute("saved",saved);m.addAttribute("requests",requests.findAll().stream().filter(r->p.getName().equals(r.owner)).toList());return "products";}
