@@ -25,3 +25,6 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8p
 
 /* Phase 24 order locations */
 .order-location{padding:16px;margin:16px 0;border:1px solid #b8d8c1;border-radius:14px;background:#eef8ef;color:#174b2d;overflow-wrap:anywhere}.order-location h2,.order-location h3{margin:0 0 8px;font-size:1.05rem}.order-location p{margin:6px 0;white-space:pre-line}.order-location a{display:inline-flex;align-items:center;min-height:44px;color:#155d35;font-weight:700}.order-location input{width:100%}@media(max-width:600px){.order-location{padding:12px}.order-location a{max-width:100%}}
+
+/* Phase 29 vendor storefront */
+.browse-tools{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center}.browse-tools label{grid-column:1/-1}.browse-tools input[type=search]{margin:0}.browse-hero .btn{margin-top:14px}.browse-grid article{height:100%}.browse-grid article form{margin-top:auto}.browse-grid article form label{display:block}@media(max-width:760px){.browse-tools{grid-template-columns:1fr}.browse-tools label{grid-column:auto}}
