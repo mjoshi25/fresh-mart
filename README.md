@@ -59,3 +59,18 @@ Phase 14: fixes Thymeleaf fragment precedence by moving conditional/role checks 
 - Vendor accept/reject share one CSRF-protected form and align horizontally on desktop and mobile (stack only at extremely narrow widths). Rejection has distinct styling.
 - Counter gaps can occur when checkout races or an insert fails; numbers are unique, not guaranteed gap-free. The full customer mobile is visible on authorized order pages; treat it as personal data.
 - No new environment variables or data migration. Verify new checkout, duplicate submissions, legacy orders, mobile layout and vendor decisions against the deployed database before production use.
+
+
+## Phase 25 – customer location and vendor service area
+- Vendor and admin configure up to 100 explicit six-digit PIN codes.
+- New orders require a customer address and serviceable PIN for pickup and delivery.
+- Address is saved on the order and reused as the customer's checkout default.
+- Existing shops must configure serviceable PIN codes before receiving new orders.
+- Historical orders without customer address display an explanatory message.
+- No geographic radius or PIN lookup service is used. A PIN code is not proof of physical location.
+
+## Phase 26 – optional vendor service area
+No serviceable PIN configuration is required for ordering. Unmatched PIN codes do not block checkout; vendor sees a warning before accepting. Blank PIN list removes configured codes. Customer address and valid PIN remain required. Older orders show no assessment available.
+
+## Phase 27 – saved customer checkout address
+The customer account address pre-fills checkout. A successful new order updates only the five saved address fields, including clearing a removed landmark. Pickup and delivery orders both update the customer location; the separate delivery destination remains per-order only. Each order retains its own customer address snapshot. Duplicate order submissions do not overwrite the latest saved address.
