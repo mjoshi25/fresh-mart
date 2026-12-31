@@ -45,11 +45,11 @@ class AccountStatusFilter extends org.springframework.web.filter.OncePerRequestF
  }
 }
 @Controller class Pages {
- private final AccountRepository repo; private final ShopRepository shops; private final PasswordEncoder encoder; Pages(AccountRepository repo,ShopRepository shops,PasswordEncoder encoder){this.repo=repo;this.shops=shops;this.encoder=encoder;}
- @GetMapping("/") String home(){return "home";}
+ private final AccountRepository repo; private final ShopRepository shops; private final PasswordEncoder encoder; private final Catalogue catalogue; Pages(AccountRepository repo,ShopRepository shops,PasswordEncoder encoder,Catalogue catalogue){this.repo=repo;this.shops=shops;this.encoder=encoder;this.catalogue=catalogue;}
+ @GetMapping("/") String home(Model m){m.addAttribute("featuredOffers",catalogue.featured());return "home";}
  @GetMapping("/privacy") String privacy(){return "privacy";} @GetMapping("/info") String info(){return "info";}
  @GetMapping("/login") String login(){return "login";}
- @GetMapping("/register") String register(){return "register";}
+ @GetMapping("/register") String register(@RequestParam(required=false) String role,Model m){if(Set.of("CUSTOMER","VENDOR").contains(role==null?"":role))m.addAttribute("selectedRole",role);return "register";}
  @PostMapping("/register") String register(@RequestParam String name,@RequestParam String email,@RequestParam String password,@RequestParam String role,@RequestParam String mobile,@RequestParam(required=false) String terms,Model m){email=email.trim().toLowerCase(Locale.ROOT);if(name.isBlank()||!email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")||password.length()<8||!mobile.matches("[6-9][0-9]{9}")||!(role.equals("CUSTOMER")||role.equals("VENDOR"))||terms==null){m.addAttribute("error","Enter valid details, a 10-digit Indian mobile number, an 8-character password and accept the terms.");return "register";}if(repo.findByEmail(email).isPresent()){m.addAttribute("error","Email already registered.");return "register";}try{Account account=new Account(name.trim(),email,encoder.encode(password),role);account.mobile=mobile;repo.save(account);}catch(org.springframework.dao.DuplicateKeyException e){m.addAttribute("error","Email already registered.");return "register";}return "redirect:/login?registered";}
  @GetMapping("/access-denied") String denied(){return "access-denied";}
  @GetMapping("/dashboard") String dashboard(java.security.Principal p){Account a=repo.findByEmail(p.getName()).orElseThrow();return "redirect:"+(a.role.equals("ADMIN")?"/admin/vendors":a.role.equals("VENDOR")?"/vendor/shop":"/customer");}

@@ -76,3 +76,12 @@ No serviceable PIN configuration is required for ordering. Unmatched PIN codes d
 The customer account address pre-fills checkout. A successful new order updates only the five saved address fields, including clearing a removed landmark. Pickup and delivery orders both update the customer location; the separate delivery destination remains per-order only. Each order retains its own customer address snapshot. Duplicate order submissions do not overwrite the latest saved address.
 
 Phase 27 build correction: renamed duplicate-order local variable to avoid collision with existing checkout variable.
+
+## Phase 28 – Landing page acquisition
+
+- Redesigned responsive public homepage, hero and customer/vendor calls to action.
+- Featured offers reuse the approved-shop, active-product, in-stock catalogue; empty state supported.
+- Registration links preselect customer or vendor while keeping the role editable.
+- Added customer/vendor benefits and shopping steps. Existing payment, commission, checkout and security rules are unchanged.
+- Featured offers are alphabetically selected (maximum six), not ranked or sponsored. Conversion analytics and FAQ were deferred; no tracking or unverified claims added.
+- Maven, browser, MongoDB and deployment tests not run in this environment.
