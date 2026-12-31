@@ -93,3 +93,7 @@ Phase 27 build correction: renamed duplicate-order local variable to avoid colli
 - Public catalogue and cart links use the registration number. Legacy email and vendorId URLs redirect to the new URL. Invalid references return an empty scoped catalogue.
 - Admin vendor search accepts shop name or registration number; vendor profile and admin lists show the reference.
 - The deployment MongoDB user needs permission to create indexes and update accounts/counters. Back up the database before production deployment. Startup migration requires MongoDB connectivity. Internal relationships remain unchanged.
+
+
+## Phase 32 — Public registration role script
+Spring Security explicitly permits unauthenticated GET access to /js/registration-role.js. The Phase 31 role synchronization and form retention are unchanged. Verify in an incognito browser that the script returns 200 and switching roles updates the address bar without submitting the form.
