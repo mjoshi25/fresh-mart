@@ -123,3 +123,8 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Admin reports at /admin/reports, default last 30 days, India timezone, maximum 366-day range and 10,000 orders per report. Metrics use order creation date; completed sales are net of discounts, verified payments are payment-status based, commission is stored order commission. Vendor rows group by shop name.
 - Shared responsive and accessibility CSS added to pages using fresh-theme.css.
 - Existing data and workflows unchanged. Reports are read-only and do not export files.
+
+## Phase 45–46 compilation hotfix
+- Corrected notification feed to use MongoTemplate.find(Query, FreshOrder.class).
+- Preserved the existing query, sorting, and 50-order limit.
+- Maven compilation and live MongoDB/browser tests were not run in this environment.
