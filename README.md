@@ -110,3 +110,16 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Vendor inventory search, listed/availability filters and owner-scoped availability actions; quantity tracking remains out of scope.
 - Admin user role/search filters and customer/vendor counts; existing activation/suspension and vendor approval workflow retained.
 - Validate with `mvn test` and `mvn package`; smoke-test vendor orders, inventory, admin filters and direct-payment workflows against a test database.
+
+## Phases 41–44
+- Commission dashboard shows outstanding and settled totals; settlement remains manual with a required reference. Commission uses pre-discount subtotal.
+- Admin creates fixed-discount coupons with expiry and minimum subtotal. Approved vendors opt in/out; checkout validates code, vendor and expiry. No usage cap or percentage coupons.
+- Customer/vendor notification bell opens latest 50 order/payment/fulfilment updates. Mark-all-read is stored per user. Feed reflects current order state, not a separate event history; no push or email.
+- Vendor marks pickup orders ready and paid delivery orders dispatched. Existing complete action remains available after payment; no driver assignment or delivery tracking.
+- Legacy orders without fulfilment state show PENDING. No automatic migration required.
+
+
+## Phases 45–46
+- Admin reports at /admin/reports, default last 30 days, India timezone, maximum 366-day range and 10,000 orders per report. Metrics use order creation date; completed sales are net of discounts, verified payments are payment-status based, commission is stored order commission. Vendor rows group by shop name.
+- Shared responsive and accessibility CSS added to pages using fresh-theme.css.
+- Existing data and workflows unchanged. Reports are read-only and do not export files.
