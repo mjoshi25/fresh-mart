@@ -211,3 +211,28 @@
   fill:none!important;stroke:#ef8b00!important;stroke-width:7!important;
   stroke-linecap:round!important;stroke-linejoin:round!important;
 }
+
+
+/* Odia handwriting guide: thin single centreline, matching the pen path. */
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline .kids-centerline-path{
+  fill:none!important;
+  stroke:#a9b7a2!important;
+  stroke-width:3.2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  stroke-dasharray:1.2 6.5!important;
+  opacity:1!important;
+}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline .kids-centerline-start{
+  r:4!important;
+}
+#kids-trace-strokes .kids-active-stroke{
+  fill:none!important;
+  stroke:#ed8b00!important;
+  stroke-width:5.5!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#kids-trace-strokes .kids-stroke-marker{
+  r:5.5!important;
+}

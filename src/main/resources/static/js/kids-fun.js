@@ -81,15 +81,21 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
    * The supplied Odia example is a visual draft based on the user's drawing and
    * is deliberately labelled "prototype" pending teacher/parent confirmation.
    */
+  /*
+   * Odia ଅ single-line handwriting prototype.
+   * Each path is a pen centreline, never a font-outline contour.
+   * Stroke order is sequential: left upper loop, right upper loop,
+   * then the lower sweeping bowl and rising right stem.
+   */
   const strokeLessons={
     odia:{
       'ଅ':{
         status:'prototype',
-        source:'user handwriting reference',
+        source:'user-provided handwriting reference',
         strokes:[
-          'M 320 88 C 302 68 271 68 250 82 C 229 96 230 122 248 134 C 267 147 299 142 316 124 C 330 109 327 91 312 80',
-          'M 320 88 C 339 69 369 70 386 86 C 403 102 395 126 375 136 C 355 146 332 137 322 119',
-          'M 255 132 C 232 145 216 171 216 198 C 216 226 238 244 270 246 C 309 249 350 234 374 207 C 393 185 394 155 394 126 L 394 68'
+          'M 246 112 C 225 112 211 98 211 82 C 211 63 226 49 248 49 C 270 49 286 63 286 82 C 286 99 271 112 250 112 C 237 112 226 108 218 101',
+          'M 286 82 C 286 63 302 49 323 49 C 345 49 361 63 361 82 C 361 100 346 112 325 112 C 307 112 293 103 286 89',
+          'M 219 112 C 197 126 185 149 185 176 C 185 211 207 231 241 231 C 282 231 321 218 348 195 C 369 177 381 154 381 126 L 381 51'
         ]
       }
     }
