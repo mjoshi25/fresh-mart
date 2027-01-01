@@ -1,16 +1,22 @@
-# ASMJ Fresh Mart — Kids Fun Corner repair
+# ASMJ Fresh Mart — Kids Learning & Play Corner
 
-## Changes
-- Rebuilt mini-game and tracing event handling with delegated click handlers.
-- Isolated language tracing from game startup so an unrelated game error cannot stop tracing.
-- Language selection now updates the guide and progress for Odia, English, Hindi, Kannada, Telugu and Marathi.
-- Previous/Next cycles through the complete starter character lists.
-- Pen colour selection and eraser/clear actions are supported.
-- Canvas pointer drawing supports touch, mouse and stylus.
-- Added cache-busting version `kids-fun.js?v=4`.
+## Consolidated repair
+- Reworked the Kids Fun Corner JavaScript initialization to run after DOM readiness.
+- Bound each Play Now card directly to its game.
+- Kept game initialization independent from language tracing.
+- Added direct handlers for all six language selectors and Previous/Next controls.
+- Added colour pen selection, eraser, clear/retry, and pointer drawing for touch, mouse and stylus.
+- Updated the script cache-busting version to `kids-fun.js?v=5`.
 
-## Validation
-- JavaScript syntax checked with Node.js when available.
-- Static HTML IDs and event targets cross-checked.
+## Included activities
+- Fruit Memory
+- Count the Fruits
+- Fruit or Veggie?
+- Guess the Fruit
+- Odia, English, Hindi, Kannada, Telugu and Marathi character tracing.
+
+## Verification
+- `node --check` passed for `kids-fun.js`.
+- Homepage IDs and script reference checked against JavaScript event bindings.
 - ZIP integrity checked.
-- Full Maven build and real-device browser testing remain required before production deployment.
+- Maven is not installed in the build environment; Maven packaging and live browser/device testing have not been completed.
