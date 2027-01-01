@@ -62,7 +62,14 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
 };
   let language='odia',index=0,pen='#176b3a',eraser=false,drawing=false,last=null;
   const msg=byId('kids-trace-feedback'),label=byId('kids-trace-language'),progress=byId('kids-trace-progress');
-  function clear(){const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);drawing=false;last=null;}
+  let canvasDpr=1;
+  function clear(){
+    const previous=ctx.getTransform();
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.setTransform(previous);
+    drawing=false;last=null;ctx.globalCompositeOperation='source-over';
+  }
   let demoTimer=null,demoPaused=false,demoSlow=true;
   function stopDemo(){
     if(demoTimer){clearTimeout(demoTimer);demoTimer=null;}
@@ -117,10 +124,34 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   document.querySelectorAll('[data-pen-color]').forEach(b=>b.addEventListener('click',()=>{pen=b.dataset.penColor;eraser=false;document.querySelectorAll('[data-pen-color]').forEach(x=>{const on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));});byId('kids-trace-eraser')?.setAttribute('aria-pressed','false');if(msg)msg.textContent='Pen selected. Happy tracing!';}));
   byId('kids-trace-eraser')?.addEventListener('click',()=>{eraser=true;document.querySelectorAll('[data-pen-color]').forEach(x=>{x.classList.remove('is-selected');x.setAttribute('aria-pressed','false');});byId('kids-trace-eraser').setAttribute('aria-pressed','true');if(msg)msg.textContent='Eraser selected. Draw over your marks to erase.';});
   const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
-  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.globalCompositeOperation=eraser?'destination-out':'source-over';ctx.fillStyle=pen;ctx.lineWidth=eraser?25:8;ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();e.preventDefault();});
-  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.globalCompositeOperation=eraser?'destination-out':'source-over';ctx.strokeStyle=pen;ctx.lineWidth=eraser?25:8;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault();});
-  const stop=()=>{drawing=false;last=null;ctx.globalCompositeOperation='source-over';};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
-  function sizeCanvas(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';}
+  canvas.style.pointerEvents='auto';
+  guide.style.pointerEvents='none';
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    stopDemo();
+    drawing=true;last=point(e);
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){/* capture may be unavailable in embedded browsers */}
+    ctx.globalCompositeOperation=eraser?'destination-out':'source-over';
+    ctx.fillStyle=pen;ctx.strokeStyle=pen;ctx.lineWidth=eraser?28:9;
+    ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drawing)return;
+    const p=point(e);
+    ctx.globalCompositeOperation=eraser?'destination-out':'source-over';
+    ctx.strokeStyle=pen;ctx.lineWidth=eraser?28:9;
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;
+    e.preventDefault();
+  });
+  const stop=()=>{drawing=false;last=null;ctx.globalCompositeOperation='source-over';};
+  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+  function sizeCanvas(){
+    const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+    canvasDpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(r.width*canvasDpr);canvas.height=Math.round(r.height*canvasDpr);
+    ctx.setTransform(canvasDpr,0,0,canvasDpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+  }
   sizeCanvas();if('ResizeObserver'in window)new ResizeObserver(()=>{sizeCanvas();}).observe(canvas);render();
  }
 }
