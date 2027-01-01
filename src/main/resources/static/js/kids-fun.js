@@ -1,168 +1,70 @@
 (() => {
-  'use strict';
-  const area = document.getElementById('kids-play-area');
-  const content = document.getElementById('kids-game-content');
-  const title = document.getElementById('kids-game-title');
-  const feedback = document.getElementById('kids-feedback');
-  const scoreLabel = document.getElementById('kids-score');
-  if (!area || !content || !title || !feedback || !scoreLabel) return;
-
-  let stars = 0;
-  let memoryOpen = [];
-  let memoryMatched = [];
-  let memoryBusy = false;
-  let countAnswer = 0;
-  let sortItem = null;
-  let guessIndex = 0;
-  const games = {
-    memory: 'Fruit Memory', count: 'Count the Fruits', sort: 'Fruit or Veggie?', guess: 'Guess the Fruit'
-  };
-  const shuffle = items => [...items].sort(() => Math.random() - 0.5);
-  const award = message => { stars += 1; scoreLabel.textContent = `⭐ Stars: ${stars}`; feedback.textContent = message; };
-  const option = (label, action) => {
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'kids-option'; button.textContent = label; button.addEventListener('click', action); return button;
-  };
-  const start = name => {
-    area.hidden = false; area.removeAttribute('hidden'); area.style.display = 'block'; title.textContent = games[name]; content.replaceChildren(); feedback.textContent = 'You can do it!';
-    scoreLabel.textContent = `⭐ Stars: ${stars}`;
-    if (name === 'memory') startMemory();
-    if (name === 'count') startCount();
-    if (name === 'sort') startSort();
-    if (name === 'guess') startGuess();
-    area.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
-  };
-  function startMemory() {
-    memoryOpen = []; memoryMatched = []; memoryBusy = false;
-    const cards = shuffle(['🍎','🍌','🍇','🍊','🍎','🍌','🍇','🍊']);
-    const grid = document.createElement('div'); grid.className = 'kids-memory-grid'; grid.setAttribute('aria-label','Fruit matching cards');
-    cards.forEach((fruit, index) => {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'kids-memory-card is-hidden'; button.textContent = '❔'; button.setAttribute('aria-label',`Hidden fruit card ${index + 1}`);
-      button.addEventListener('click', () => {
-        if (memoryBusy || memoryMatched.includes(index) || memoryOpen.some(x => x.index === index)) return;
-        button.textContent = fruit; button.classList.remove('is-hidden'); button.setAttribute('aria-label',fruit);
-        memoryOpen.push({index,fruit,button});
-        if (memoryOpen.length === 2) {
-          const [a,b] = memoryOpen;
-          if (a.fruit === b.fruit) { memoryMatched.push(a.index,b.index); memoryOpen = []; award('Great match! ⭐'); if (memoryMatched.length === cards.length) feedback.textContent = 'Wonderful! You matched every fruit! 🎉'; }
-          else { memoryBusy = true; feedback.textContent = 'Not a match yet. Try again!'; window.setTimeout(() => { [a,b].forEach(x => {x.button.textContent='❔';x.button.classList.add('is-hidden');x.button.setAttribute('aria-label','Hidden fruit card');}); memoryOpen=[];memoryBusy=false; }, 850); }
-        }
-      }); grid.append(button);
-    });
-    content.append(grid); feedback.textContent = 'Tap two cards to find matching fruits.';
-  }
-  function startCount() {
-    const amount = 2 + Math.floor(Math.random() * 5); countAnswer = amount;
-    const prompt = document.createElement('p'); prompt.className = 'kids-prompt'; prompt.textContent = `How many apples can you count? ${'🍎 '.repeat(amount)}`;
-    const choices = document.createElement('div'); choices.className = 'kids-options';
-    shuffle([...new Set([amount, Math.max(1,amount-1), Math.min(7,amount+1), 1 + Math.floor(Math.random()*7)])]).slice(0,3).sort().forEach(n => choices.append(option(String(n), () => { if (n === countAnswer) { award('That’s right! Excellent counting! 🌟'); } else feedback.textContent = 'Good try! Count the apples once more.'; })));
-    content.append(prompt,choices);
-  }
-  function startSort() {
-    const items = [{emoji:'🍌',kind:'fruit',name:'Banana'},{emoji:'🥕',kind:'veggie',name:'Carrot'},{emoji:'🍎',kind:'fruit',name:'Apple'},{emoji:'🥦',kind:'veggie',name:'Broccoli'},{emoji:'🍇',kind:'fruit',name:'Grapes'},{emoji:'🍅',kind:'veggie',name:'Tomato'}];
-    sortItem = shuffle(items)[0];
-    const prompt = document.createElement('p'); prompt.className='kids-prompt'; prompt.textContent=`Where does ${sortItem.emoji} ${sortItem.name} belong?`;
-    const choices = document.createElement('div'); choices.className='kids-options';
-    choices.append(option('🍎 Fruit basket',()=>check('fruit')),option('🥕 Vegetable basket',()=>check('veggie')));
-    function check(kind){if(kind===sortItem.kind){award(`Correct! ${sortItem.name} is in the right basket!`);const next=option('Next food →',()=>start('sort'));content.append(next);}else feedback.textContent='Almost! Have another try.';}
-    content.append(prompt,choices);
-  }
-  function startGuess() {
-    const questions=[{emoji:'🍌',clue:'I am yellow, soft inside and monkeys are often shown eating me.',answer:'Banana',choices:['Banana','Apple','Grapes']},{emoji:'🍉',clue:'I am big, green outside and red inside with seeds.',answer:'Watermelon',choices:['Orange','Watermelon','Pineapple']},{emoji:'🍍',clue:'I have a spiky crown and a sweet golden inside.',answer:'Pineapple',choices:['Mango','Pineapple','Guava']},{emoji:'🍇',clue:'I grow in bunches and can be green or purple.',answer:'Grapes',choices:['Grapes','Papaya','Banana']}];
-    const q=questions[guessIndex % questions.length];
-    const prompt=document.createElement('p');prompt.className='kids-prompt';prompt.textContent=`${q.emoji} ${q.clue}`;
-    const choices=document.createElement('div');choices.className='kids-options';
-    shuffle(q.choices).forEach(answer=>choices.append(option(answer,()=>{if(answer===q.answer){award(`Yes! It is ${q.answer}! 🎉`);guessIndex++;content.append(option('Next clue →',()=>start('guess')));}else feedback.textContent='Nice try! Read the clue and guess again.';})));
-    content.append(prompt,choices);
-  }
-  // Direct and delegated handlers make the whole game card (including its Play now label) actionable.
-  document.querySelectorAll('.kids-game-card[data-game]').forEach(button => {
-    button.addEventListener('click', () => { if (games[button.dataset.game]) start(button.dataset.game); });
-  });
-  document.getElementById('kids-close')?.addEventListener('click', () => { area.hidden = true; area.style.display = 'none'; content.replaceChildren(); });
-
-
-  // Guided tracing practice. The guide is DOM text (not canvas text) so Indic glyphs
-  // use the device's normal script fonts and remain visible even without web fonts.
-  const traceCanvas = document.getElementById('kids-trace-canvas');
-  if (traceCanvas) {
-    const traceCtx = traceCanvas.getContext('2d');
-    const guide = document.getElementById('kids-trace-guide');
-    const languageData = {
-      odia: {name:'ଓଡ଼ିଆ', chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଏ','ଐ','ଓ','ଔ','କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଳ','ଶ','ଷ','ସ','ହ']},
-      english: {name:'English', chars:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']},
-      hindi: {name:'हिन्दी', chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']},
-      kannada: {name:'ಕನ್ನಡ', chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ']},
-      telugu: {name:'తెలుగు', chars:['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','క','ఖ','గ','ఘ','ఙ','చ','ఛ','జ','ఝ','ఞ','ట','ఠ','డ','ఢ','ణ','త','థ','ద','ధ','న','ప','ఫ','బ','భ','మ','య','ర','ల','వ','శ','ష','స','హ']},
-      marathi: {name:'मराठी', chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']}
-    };
-    let currentLanguage='odia', characterIndex=0, drawing=false, lastPoint=null;
-    let penColor='#176b3a', erasing=false;
-    const languageLabel=document.getElementById('kids-trace-language');
-    const progressLabel=document.getElementById('kids-trace-progress');
-    const traceFeedback=document.getElementById('kids-trace-feedback');
-    const getCharacter=()=>languageData[currentLanguage].chars[characterIndex];
-    function fitCanvas(){
-      const rect=traceCanvas.getBoundingClientRect();
-      const width=Math.max(280,Math.round(rect.width)),height=Math.max(180,Math.round(rect.height));
-      const dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
-      const old=document.createElement('canvas'); old.width=traceCanvas.width; old.height=traceCanvas.height;
-      try { old.getContext('2d').drawImage(traceCanvas,0,0); } catch (_) {}
-      traceCanvas.width=Math.round(width*dpr); traceCanvas.height=Math.round(height*dpr);
-      traceCtx.setTransform(dpr,0,0,dpr,0,0);
-      traceCtx.lineCap='round'; traceCtx.lineJoin='round';
-      // Resizing retains strokes where possible; initial empty board remains clean.
-      if(old.width && old.height){ try { traceCtx.drawImage(old,0,0,old.width,old.height,0,0,width,height); } catch (_) {} }
-    }
-    function updateTrace(){
-      const data=languageData[currentLanguage];
-      languageLabel.textContent=`${data.name} tracing`;
-      progressLabel.textContent=`Character ${characterIndex+1} of ${data.chars.length}`;
-      guide.textContent=getCharacter();
-      traceFeedback.textContent='Trace the big dotted character with your finger or mouse.';
-      document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===currentLanguage;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});
-      clearDrawing();
-    }
-    function clearDrawing(){
-      const r=traceCanvas.getBoundingClientRect();
-      traceCtx.clearRect(0,0,r.width,r.height);
-      drawing=false;lastPoint=null;
-    }
-    function selectPen(color){
-      penColor=color;erasing=false;
-      document.querySelectorAll('[data-pen-color]').forEach(b=>{const active=b.dataset.penColor===color;b.classList.toggle('is-selected',active);b.setAttribute('aria-pressed',String(active));});
-      const e=document.getElementById('kids-trace-eraser'); if(e)e.setAttribute('aria-pressed','false');
-      traceFeedback.textContent='Pen ready. Follow the dotted character!';
-    }
-    document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{
-      const key=button.dataset.language;if(!languageData[key])return;
-      currentLanguage=key;characterIndex=0;updateTrace();
-    }));
-    document.querySelectorAll('[data-pen-color]').forEach(button=>button.addEventListener('click',()=>selectPen(button.dataset.penColor)));
-    document.getElementById('kids-trace-eraser')?.addEventListener('click',event=>{
-      erasing=true;document.querySelectorAll('[data-pen-color]').forEach(b=>{b.classList.remove('is-selected');b.setAttribute('aria-pressed','false');});
-      event.currentTarget.setAttribute('aria-pressed','true');traceFeedback.textContent='Eraser selected. Draw over your strokes to erase them.';
-    });
-    const point=event=>{const r=traceCanvas.getBoundingClientRect();return{x:event.clientX-r.left,y:event.clientY-r.top};};
-    traceCanvas.addEventListener('pointerdown',event=>{
-      if(event.pointerType==='mouse'&&event.button!==0)return;
-      drawing=true;lastPoint=point(event);traceCanvas.setPointerCapture(event.pointerId);event.preventDefault();
-      traceCtx.globalCompositeOperation=erasing?'destination-out':'source-over';
-      traceCtx.strokeStyle=penColor;traceCtx.lineWidth=erasing?24:8;
-      traceCtx.beginPath();traceCtx.arc(lastPoint.x,lastPoint.y,traceCtx.lineWidth/2,0,Math.PI*2);traceCtx.fillStyle=erasing?'rgba(0,0,0,1)':penColor;traceCtx.fill();
-    });
-    traceCanvas.addEventListener('pointermove',event=>{
-      if(!drawing)return;const p=point(event);
-      traceCtx.globalCompositeOperation=erasing?'destination-out':'source-over';traceCtx.strokeStyle=penColor;traceCtx.lineWidth=erasing?24:8;
-      traceCtx.beginPath();traceCtx.moveTo(lastPoint.x,lastPoint.y);traceCtx.lineTo(p.x,p.y);traceCtx.stroke();lastPoint=p;event.preventDefault();
-    });
-    const stopDrawing=()=>{drawing=false;lastPoint=null;traceCtx.globalCompositeOperation='source-over';};
-    traceCanvas.addEventListener('pointerup',stopDrawing);traceCanvas.addEventListener('pointercancel',stopDrawing);traceCanvas.addEventListener('lostpointercapture',stopDrawing);
-    document.getElementById('kids-trace-clear')?.addEventListener('click',()=>{clearDrawing();traceFeedback.textContent='Board cleared. Try tracing again!';});
-    document.getElementById('kids-trace-prev')?.addEventListener('click',()=>{characterIndex=(characterIndex-1+languageData[currentLanguage].chars.length)%languageData[currentLanguage].chars.length;updateTrace();});
-    document.getElementById('kids-trace-next')?.addEventListener('click',()=>{characterIndex=(characterIndex+1)%languageData[currentLanguage].chars.length;updateTrace();});
-    fitCanvas();
-    if('ResizeObserver' in window)new ResizeObserver(()=>{fitCanvas();}).observe(traceCanvas);
-    updateTrace();
-  }
-
+'use strict';
+const $ = (id) => document.getElementById(id);
+const games = {memory:'Fruit Memory',count:'Count the Fruits',sort:'Fruit or Veggie?',guess:'Guess the Fruit'};
+const area=$('kids-play-area'), content=$('kids-game-content'), title=$('kids-game-title'), feedback=$('kids-feedback'), score=$('kids-score');
+let stars=0, memoryOpen=[], memoryMatched=[], memoryBusy=false, guessIndex=0, sortItem=null;
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+function say(s){if(feedback)feedback.textContent=s;}
+function award(s){stars++;if(score)score.textContent=`⭐ Stars: ${stars}`;say(s);}
+function button(label,fn,cls='kids-option'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b;}
+function startGame(key){
+ if(!games[key]||!area||!content||!title||!feedback||!score)return;
+ area.hidden=false;area.style.display='block';title.textContent=games[key];content.replaceChildren();say('You can do it!');score.textContent=`⭐ Stars: ${stars}`;
+ if(key==='memory') memoryGame(); if(key==='count') countGame(); if(key==='sort') sortGame(); if(key==='guess') guessGame();
+ area.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function memoryGame(){
+ memoryOpen=[];memoryMatched=[];memoryBusy=false;
+ const fruits=shuffle(['🍎','🍌','🍇','🍊','🍎','🍌','🍇','🍊']);const grid=document.createElement('div');grid.className='kids-memory-grid';
+ fruits.forEach((fruit,i)=>{const b=button('❔',()=>{if(memoryBusy||memoryMatched.includes(i)||memoryOpen.some(x=>x.i===i))return;b.textContent=fruit;b.classList.remove('is-hidden');memoryOpen.push({i,fruit,b});if(memoryOpen.length===2){const [a,c]=memoryOpen;if(a.fruit===c.fruit){memoryMatched.push(a.i,c.i);memoryOpen=[];award('Great match! ⭐');if(memoryMatched.length===fruits.length)say('Wonderful! You matched every fruit! 🎉');}else{memoryBusy=true;say('Try again!');setTimeout(()=>{[a,c].forEach(x=>{x.b.textContent='❔';x.b.classList.add('is-hidden');});memoryOpen=[];memoryBusy=false;},700);}}},'kids-memory-card is-hidden');grid.append(b);});
+ content.append(grid);say('Tap two cards to find matching fruits.');
+}
+function countGame(){
+ const n=2+Math.floor(Math.random()*5);const p=document.createElement('p');p.className='kids-prompt';p.textContent=`How many apples can you count? ${'🍎 '.repeat(n)}`;
+ const choices=document.createElement('div');choices.className='kids-options';shuffle([...new Set([n,Math.max(1,n-1),Math.min(7,n+1),1+Math.floor(Math.random()*7)])]).slice(0,3).forEach(v=>choices.append(button(String(v),()=>v===n?award('That’s right! Excellent counting! 🌟'):say('Good try! Count again.'))));content.append(p,choices);
+}
+function sortGame(){
+ const items=[{e:'🍌',n:'Banana',k:'fruit'},{e:'🥕',n:'Carrot',k:'veggie'},{e:'🍎',n:'Apple',k:'fruit'},{e:'🥦',n:'Broccoli',k:'veggie'},{e:'🍇',n:'Grapes',k:'fruit'},{e:'🍅',n:'Tomato',k:'veggie'}];sortItem=shuffle(items)[0];
+ const p=document.createElement('p');p.className='kids-prompt';p.textContent=`Where does ${sortItem.e} ${sortItem.n} belong?`;const c=document.createElement('div');c.className='kids-options';
+ c.append(button('🍎 Fruit basket',()=>check('fruit')),button('🥕 Vegetable basket',()=>check('veggie')));function check(k){if(k===sortItem.k){award(`Correct! ${sortItem.n} belongs there!`);c.replaceChildren(button('Next food →',sortGame));}else say('Almost! Have another try.');}content.append(p,c);
+}
+function guessGame(){
+ const qs=[{e:'🍌',clue:'I am yellow and monkeys are often shown eating me.',a:'Banana',o:['Banana','Apple','Grapes']},{e:'🍉',clue:'I am green outside and red inside.',a:'Watermelon',o:['Orange','Watermelon','Pineapple']},{e:'🍍',clue:'I have a spiky crown and sweet golden inside.',a:'Pineapple',o:['Mango','Pineapple','Guava']},{e:'🍇',clue:'I grow in bunches and can be green or purple.',a:'Grapes',o:['Grapes','Papaya','Banana']}];const q=qs[guessIndex%qs.length];const p=document.createElement('p');p.className='kids-prompt';p.textContent=`${q.e} ${q.clue}`;const c=document.createElement('div');c.className='kids-options';shuffle(q.o).forEach(a=>c.append(button(a,()=>{if(a===q.a){award(`Yes! It is ${q.a}! 🎉`);guessIndex++;c.replaceChildren(button('Next clue →',guessGame));}else say('Nice try! Read the clue again.');})));content.append(p,c);
+}
+document.addEventListener('click',e=>{
+ const card=e.target.closest('.kids-game-card[data-game]');if(card){e.preventDefault();startGame(card.dataset.game);return;}
+ if(e.target.closest('#kids-close')){if(area){area.hidden=true;area.style.display='none';}content?.replaceChildren();return;}
+});
+/* Tracing is deliberately independent of the games so one game error cannot disable language practice. */
+const canvas=$('kids-trace-canvas'), guide=$('kids-trace-guide');
+if(canvas&&guide){
+ const ctx=canvas.getContext('2d');
+ const data={
+ odia:{name:'ଓଡ଼ିଆ',chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଏ','ଐ','ଓ','ଔ','କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଳ','ଶ','ଷ','ସ','ହ']},
+ english:{name:'English',chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('')},
+ hindi:{name:'हिन्दी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']},
+ kannada:{name:'ಕನ್ನಡ',chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ']},
+ telugu:{name:'తెలుగు',chars:['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','క','ఖ','గ','ఘ','ఙ','చ','ఛ','జ','ఝ','ఞ','ట','ఠ','డ','ఢ','ణ','త','థ','ద','ధ','న','ప','ఫ','బ','భ','మ','య','ర','ల','వ','శ','ష','స','హ']},
+ marathi:{name:'मराठी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']}
+ };
+ let lang='odia',idx=0,color='#176b3a',erase=false,down=false,last=null,scale=1;
+ const msg=$('kids-trace-feedback'),langLabel=$('kids-trace-language'),progress=$('kids-trace-progress');
+ function clear(){const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);down=false;last=null;}
+ function render(){guide.textContent=data[lang].chars[idx];langLabel.textContent=data[lang].name+' tracing';progress.textContent=`Letter ${idx+1} of ${data[lang].chars.length}`;document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===lang;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter, then choose Next letter to continue!';}
+ document.addEventListener('click',e=>{
+  const lb=e.target.closest('[data-language]');if(lb){if(data[lb.dataset.language]){lang=lb.dataset.language;idx=0;render();}return;}
+  const next=e.target.closest('#kids-trace-next');if(next){idx=(idx+1)%data[lang].chars.length;render();return;}
+  const prev=e.target.closest('#kids-trace-prev');if(prev){idx=(idx-1+data[lang].chars.length)%data[lang].chars.length;render();return;}
+  if(e.target.closest('#kids-trace-clear')){clear();if(msg)msg.textContent='Board cleared. Try again!';return;}
+  const sw=e.target.closest('[data-pen-color]');if(sw){color=sw.dataset.penColor;erase=false;document.querySelectorAll('[data-pen-color]').forEach(b=>{const on=b===sw;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});$('kids-trace-eraser')?.setAttribute('aria-pressed','false');if(msg)msg.textContent='Pen selected. Happy tracing!';return;}
+  if(e.target.closest('#kids-trace-eraser')){erase=true;document.querySelectorAll('[data-pen-color]').forEach(b=>{b.classList.remove('is-selected');b.setAttribute('aria-pressed','false');});$('kids-trace-eraser').setAttribute('aria-pressed','true');if(msg)msg.textContent='Eraser selected. Draw over your marks to erase.';}
+ });
+ function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);if(!r.width)return;const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,r.width,r.height);}
+ const pos=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;down=true;last=pos(e);canvas.setPointerCapture(e.pointerId);ctx.globalCompositeOperation=erase?'destination-out':'source-over';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=erase?26:8;ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();e.preventDefault();});
+ canvas.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);ctx.globalCompositeOperation=erase?'destination-out':'source-over';ctx.strokeStyle=color;ctx.lineWidth=erase?26:8;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault();});
+ const stop=()=>{down=false;last=null;ctx.globalCompositeOperation='source-over';};canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+ resize();if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);render();
+}
 })();

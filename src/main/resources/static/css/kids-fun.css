@@ -14,3 +14,6 @@
 .kids-trace-swatch.is-selected{box-shadow:0 0 0 3px #173c29;transform:scale(1.06)}
 #kids-trace-eraser[aria-pressed="true"]{background:#f4e8d9;color:#70431d;border-color:#b77b3d}
 @media(max-width:520px){.kids-trace-tools{gap:8px}.kids-trace-swatch{width:35px;height:35px}.kids-trace-guide{font-size:clamp(6rem,32vw,10rem)}}
+
+/* Keep the guide visible beneath the transparent drawing canvas. */
+.kids-trace-board{position:relative}.kids-trace-guide{z-index:0}.kids-trace-board canvas{z-index:1;background:transparent;pointer-events:auto}.kids-language-choice,.kids-trace-button,.kids-game-card{cursor:pointer;touch-action:manipulation}
