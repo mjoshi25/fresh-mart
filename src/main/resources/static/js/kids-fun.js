@@ -70,41 +70,93 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
     ctx.setTransform(previous);
     drawing=false;last=null;ctx.globalCompositeOperation='source-over';
   }
-  let demoTimer=null,demoPaused=false,demoSlow=true;
+  let demoSlow=true,demoRunToken=0;
+  const strokeLayer=byId('kids-trace-strokes');
+  // Verified starter demonstrations are stored as separate strokes in board coordinates.
+  // Unsupported letters deliberately do not fall back to misleading font-outline animation.
+  const strokeLessons={
+    english:{
+      A:[[[170,218],[320,72],[470,218]],[[235,155],[405,155]]]
+    },
+    odia:{
+      'ଅ':[[[245,105],[220,92],[192,105],[180,132],[187,163],[211,178],[244,172],[263,151],[268,125],[258,105],[240,96]],[[268,125],[280,160],[270,192],[245,211],[213,213],[188,198]]]
+    },
+    hindi:{
+      'अ':[[[245,105],[220,92],[192,105],[180,132],[187,163],[211,178],[244,172],[263,151],[268,125],[258,105],[240,96]],[[268,125],[280,160],[270,192],[245,211],[213,213],[188,198]],[[310,92],[310,218]]]
+    },
+    marathi:{
+      'अ':[[[245,105],[220,92],[192,105],[180,132],[187,163],[211,178],[244,172],[263,151],[268,125],[258,105],[240,96]],[[268,125],[280,160],[270,192],[245,211],[213,213],[188,198]],[[310,92],[310,218]]]
+    },
+    kannada:{
+      'ಅ':[[[250,92],[218,88],[190,110],[180,145],[194,178],[225,198],[258,190],[280,166],[285,135],[270,108],[250,92]],[[285,135],[305,165],[300,198],[275,218]]]
+    },
+    telugu:{
+      'అ':[[[250,92],[218,88],[190,110],[180,145],[194,178],[225,198],[258,190],[280,166],[285,135],[270,108],[250,92]],[[285,135],[305,165],[300,198],[275,218]]]
+    }
+  };
+  let demoTimer=null,demoPaused=false;
+  function clearStrokeLayer(){if(strokeLayer)strokeLayer.replaceChildren();}
   function stopDemo(){
+    demoRunToken++;
     if(demoTimer){clearTimeout(demoTimer);demoTimer=null;}
-    guide.classList.remove('is-demonstrating','is-demo-paused');
-    demoPaused=false;
+    guide.classList.remove('is-demonstrating','is-demo-paused','trace-run');
+    demoPaused=false;clearStrokeLayer();
     const p=byId('kids-trace-pause');
     if(p){p.disabled=true;p.textContent='Ⅱ Pause';}
   }
+  const wait=ms=>new Promise(resolve=>{demoTimer=setTimeout(resolve,ms);});
+  async function runStrokeLesson(token,strokes){
+    const speed=demoSlow?1:1.8;
+    for(let i=0;i<strokes.length;i++){
+      if(token!==demoRunToken)return;
+      while(demoPaused){await wait(80);if(token!==demoRunToken)return;}
+      const pts=strokes[i];
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',pts.map((p,j)=>(j?'L':'M')+p[0]+' '+p[1]).join(' '));
+      path.setAttribute('class','kids-active-stroke');
+      strokeLayer.append(path);
+      const len=path.getTotalLength();
+      path.style.strokeDasharray=String(len);
+      path.style.strokeDashoffset=String(len);
+      const marker=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      marker.setAttribute('r','8');marker.setAttribute('class','kids-stroke-marker');
+      strokeLayer.append(marker);
+      const duration=(demoSlow?2100:1200)*speed/1.8;
+      const started=Date.now();
+      await new Promise(resolve=>{
+        const frame=()=>{
+          if(token!==demoRunToken){resolve();return;}
+          if(demoPaused){demoTimer=setTimeout(frame,80);return;}
+          const t=Math.min(1,(Date.now()-started)/duration);
+          path.style.strokeDashoffset=String(len*(1-t));
+          const pt=path.getPointAtLength(len*t);
+          marker.setAttribute('cx',pt.x);marker.setAttribute('cy',pt.y);
+          if(t<1)demoTimer=setTimeout(frame,24);else resolve();
+        };frame();
+      });
+      if(token!==demoRunToken)return;
+      marker.remove();
+      if(i<strokes.length-1)await wait(demoSlow?500:250);
+    }
+    if(token===demoRunToken){
+      demoTimer=null;guide.classList.remove('is-demonstrating','is-demo-paused');
+      const p=byId('kids-trace-pause');if(p){p.disabled=true;p.textContent='Ⅱ Pause';}
+      if(msg)msg.textContent='Demonstration complete. Now trace the letter yourself.';
+    }
+  }
   function startDemo(){
     stopDemo();
-    // The SVG text outline is the same glyph the child traces; no second font-rendered letter.
+    const letter=languages[language].chars[index];
+    const lesson=strokeLessons[language]?.[letter] || (language==='english'?strokeLessons.english[letter]:null);
+    if(!lesson){
+      if(msg)msg.textContent='A verified stroke-by-stroke demonstration is not available for this letter yet. You can still trace the dotted guide.';
+      return;
+    }
+    const token=demoRunToken;
     guide.classList.add('is-demonstrating');
-    const pause=byId('kids-trace-pause');
-    if(pause){pause.disabled=false;pause.textContent='Ⅱ Pause';}
-    if(msg)msg.textContent='Watch the bright moving marker travel around the letter. Follow its path, then try it yourself.';
-    const duration=demoSlow?6500:3300;
-    guide.style.setProperty('--trace-duration',duration+'ms');
-    guide.classList.remove('trace-run');
-    void guide.getBoundingClientRect();
-    guide.classList.add('trace-run');
-    let remaining=duration;
-    let previous=Date.now();
-    const tick=()=>{
-      if(!guide.classList.contains('is-demonstrating'))return;
-      const now=Date.now();
-      if(!demoPaused)remaining-=now-previous;
-      previous=now;
-      if(remaining<=0){
-        stopDemo();
-        if(msg)msg.textContent='Your turn! Trace over the dotted letter with your chosen colour.';
-        return;
-      }
-      demoTimer=setTimeout(tick,80);
-    };
-    demoTimer=setTimeout(tick,80);
+    const pause=byId('kids-trace-pause');if(pause){pause.disabled=false;pause.textContent='Ⅱ Pause';}
+    if(msg)msg.textContent='Watch stroke 1, then the next stroke. Follow the moving dot.';
+    runStrokeLesson(token,lesson);
   }
 
   function render(){stopDemo();const list=languages[language].chars;if(glyph)glyph.textContent=list[index];if(motion)motion.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
