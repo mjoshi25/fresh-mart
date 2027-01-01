@@ -74,56 +74,95 @@
     shuffle(q.choices).forEach(answer=>choices.append(option(answer,()=>{if(answer===q.answer){award(`Yes! It is ${q.answer}! 🎉`);guessIndex++;content.append(option('Next clue →',()=>start('guess')));}else feedback.textContent='Nice try! Read the clue and guess again.';})));
     content.append(prompt,choices);
   }
-  // Delegated click handling also covers the visible 'Play now' label inside each card.
-  document.addEventListener('click', event => {
-    const button = event.target.closest('[data-game]');
-    if (button && games[button.dataset.game]) start(button.dataset.game);
+  // Direct and delegated handlers make the whole game card (including its Play now label) actionable.
+  document.querySelectorAll('.kids-game-card[data-game]').forEach(button => {
+    button.addEventListener('click', () => { if (games[button.dataset.game]) start(button.dataset.game); });
   });
   document.getElementById('kids-close')?.addEventListener('click', () => { area.hidden = true; area.style.display = 'none'; content.replaceChildren(); });
 
 
-  // Guided tracing practice. Starter sequences are provided for each language.
+  // Guided tracing practice. The guide is DOM text (not canvas text) so Indic glyphs
+  // use the device's normal script fonts and remain visible even without web fonts.
   const traceCanvas = document.getElementById('kids-trace-canvas');
   if (traceCanvas) {
     const traceCtx = traceCanvas.getContext('2d');
+    const guide = document.getElementById('kids-trace-guide');
     const languageData = {
-      odia: {name:'ଓଡ଼ିଆ', chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଏ','ଐ','ଓ','ଔ','କ','ଖ','ଗ','ଘ','ଚ','ଛ','ଜ','ଟ','ଡ','ତ','ଦ','ନ','ପ','ବ','ମ','ଯ','ର','ଲ','ସ','ହ']},
-      english: {name:'English', chars:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f']},
-      hindi: {name:'हिन्दी', chars:['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ','क','ख','ग','घ','च','छ','ज','ट','ठ','ड','त','द','न','प','ब','म','य','र','ल','स','ह']},
-      kannada: {name:'ಕನ್ನಡ', chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಕ','ಖ','ಗ','ಘ','ಚ','ಜ','ಟ','ಡ','ತ','ದ','ನ','ಪ','ಬ','ಮ','ಯ','ರ','ಲ','ಸ','ಹ']},
-      telugu: {name:'తెలుగు', chars:['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','క','ఖ','గ','ఘ','చ','జ','ట','డ','త','ద','న','ప','బ','మ','య','ర','ల','స','హ']},
-      marathi: {name:'मराठी', chars:['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ','क','ख','ग','घ','च','छ','ज','ट','ठ','ड','त','द','न','प','ब','म','य','र','ल','स','ह']}
+      odia: {name:'ଓଡ଼ିଆ', chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଏ','ଐ','ଓ','ଔ','କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଳ','ଶ','ଷ','ସ','ହ']},
+      english: {name:'English', chars:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']},
+      hindi: {name:'हिन्दी', chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']},
+      kannada: {name:'ಕನ್ನಡ', chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ']},
+      telugu: {name:'తెలుగు', chars:['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','క','ఖ','గ','ఘ','ఙ','చ','ఛ','జ','ఝ','ఞ','ట','ఠ','డ','ఢ','ణ','త','థ','ద','ధ','న','ప','ఫ','బ','భ','మ','య','ర','ల','వ','శ','ష','స','హ']},
+      marathi: {name:'मराठी', chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']}
     };
     let currentLanguage='odia', characterIndex=0, drawing=false, lastPoint=null;
+    let penColor='#176b3a', erasing=false;
     const languageLabel=document.getElementById('kids-trace-language');
     const progressLabel=document.getElementById('kids-trace-progress');
     const traceFeedback=document.getElementById('kids-trace-feedback');
     const getCharacter=()=>languageData[currentLanguage].chars[characterIndex];
-    function drawGuide(){
-      const dpr=Math.max(1,window.devicePixelRatio||1),rect=traceCanvas.getBoundingClientRect();
+    function fitCanvas(){
+      const rect=traceCanvas.getBoundingClientRect();
       const width=Math.max(280,Math.round(rect.width)),height=Math.max(180,Math.round(rect.height));
-      traceCanvas.width=Math.round(width*dpr);traceCanvas.height=Math.round(height*dpr);traceCtx.setTransform(dpr,0,0,dpr,0,0);
-      traceCtx.clearRect(0,0,width,height);traceCtx.fillStyle='#a9b9a1';
-      traceCtx.font='220px "Noto Sans Oriya", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif';
-      traceCtx.textAlign='center';traceCtx.textBaseline='middle';traceCtx.globalAlpha=.42;traceCtx.fillText(getCharacter(),width/2,height/2+5,width*.8);traceCtx.globalAlpha=1;
-      traceCtx.setLineDash([5,8]);traceCtx.strokeStyle='#d6e3cf';traceCtx.lineWidth=2;traceCtx.beginPath();traceCtx.moveTo(width*.12,height*.78);traceCtx.lineTo(width*.88,height*.78);traceCtx.stroke();traceCtx.setLineDash([]);
+      const dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+      const old=document.createElement('canvas'); old.width=traceCanvas.width; old.height=traceCanvas.height;
+      try { old.getContext('2d').drawImage(traceCanvas,0,0); } catch (_) {}
+      traceCanvas.width=Math.round(width*dpr); traceCanvas.height=Math.round(height*dpr);
+      traceCtx.setTransform(dpr,0,0,dpr,0,0);
+      traceCtx.lineCap='round'; traceCtx.lineJoin='round';
+      // Resizing retains strokes where possible; initial empty board remains clean.
+      if(old.width && old.height){ try { traceCtx.drawImage(old,0,0,old.width,old.height,0,0,width,height); } catch (_) {} }
     }
     function updateTrace(){
-      languageLabel.textContent=`${languageData[currentLanguage].name} tracing`;
-      progressLabel.textContent=`Letter ${characterIndex+1} of ${languageData[currentLanguage].chars.length}`;
-      traceFeedback.textContent='Trace the faint letter by following its shape.';
-      document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===currentLanguage;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});drawGuide();
+      const data=languageData[currentLanguage];
+      languageLabel.textContent=`${data.name} tracing`;
+      progressLabel.textContent=`Character ${characterIndex+1} of ${data.chars.length}`;
+      guide.textContent=getCharacter();
+      traceFeedback.textContent='Trace the big dotted character with your finger or mouse.';
+      document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===currentLanguage;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});
+      clearDrawing();
     }
-    document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{currentLanguage=button.dataset.language;characterIndex=0;updateTrace();}));
+    function clearDrawing(){
+      const r=traceCanvas.getBoundingClientRect();
+      traceCtx.clearRect(0,0,r.width,r.height);
+      drawing=false;lastPoint=null;
+    }
+    function selectPen(color){
+      penColor=color;erasing=false;
+      document.querySelectorAll('[data-pen-color]').forEach(b=>{const active=b.dataset.penColor===color;b.classList.toggle('is-selected',active);b.setAttribute('aria-pressed',String(active));});
+      const e=document.getElementById('kids-trace-eraser'); if(e)e.setAttribute('aria-pressed','false');
+      traceFeedback.textContent='Pen ready. Follow the dotted character!';
+    }
+    document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{
+      const key=button.dataset.language;if(!languageData[key])return;
+      currentLanguage=key;characterIndex=0;updateTrace();
+    }));
+    document.querySelectorAll('[data-pen-color]').forEach(button=>button.addEventListener('click',()=>selectPen(button.dataset.penColor)));
+    document.getElementById('kids-trace-eraser')?.addEventListener('click',event=>{
+      erasing=true;document.querySelectorAll('[data-pen-color]').forEach(b=>{b.classList.remove('is-selected');b.setAttribute('aria-pressed','false');});
+      event.currentTarget.setAttribute('aria-pressed','true');traceFeedback.textContent='Eraser selected. Draw over your strokes to erase them.';
+    });
     const point=event=>{const r=traceCanvas.getBoundingClientRect();return{x:event.clientX-r.left,y:event.clientY-r.top};};
-    traceCanvas.addEventListener('pointerdown',event=>{drawing=true;lastPoint=point(event);traceCanvas.setPointerCapture?.(event.pointerId);event.preventDefault();});
-    traceCanvas.addEventListener('pointermove',event=>{if(!drawing)return;const p=point(event);traceCtx.strokeStyle='#176b3a';traceCtx.lineWidth=8;traceCtx.lineCap='round';traceCtx.lineJoin='round';traceCtx.beginPath();traceCtx.moveTo(lastPoint.x,lastPoint.y);traceCtx.lineTo(p.x,p.y);traceCtx.stroke();lastPoint=p;event.preventDefault();});
-    const stopDrawing=()=>{drawing=false;lastPoint=null;};
+    traceCanvas.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      drawing=true;lastPoint=point(event);traceCanvas.setPointerCapture(event.pointerId);event.preventDefault();
+      traceCtx.globalCompositeOperation=erasing?'destination-out':'source-over';
+      traceCtx.strokeStyle=penColor;traceCtx.lineWidth=erasing?24:8;
+      traceCtx.beginPath();traceCtx.arc(lastPoint.x,lastPoint.y,traceCtx.lineWidth/2,0,Math.PI*2);traceCtx.fillStyle=erasing?'rgba(0,0,0,1)':penColor;traceCtx.fill();
+    });
+    traceCanvas.addEventListener('pointermove',event=>{
+      if(!drawing)return;const p=point(event);
+      traceCtx.globalCompositeOperation=erasing?'destination-out':'source-over';traceCtx.strokeStyle=penColor;traceCtx.lineWidth=erasing?24:8;
+      traceCtx.beginPath();traceCtx.moveTo(lastPoint.x,lastPoint.y);traceCtx.lineTo(p.x,p.y);traceCtx.stroke();lastPoint=p;event.preventDefault();
+    });
+    const stopDrawing=()=>{drawing=false;lastPoint=null;traceCtx.globalCompositeOperation='source-over';};
     traceCanvas.addEventListener('pointerup',stopDrawing);traceCanvas.addEventListener('pointercancel',stopDrawing);traceCanvas.addEventListener('lostpointercapture',stopDrawing);
-    document.getElementById('kids-trace-clear')?.addEventListener('click',drawGuide);
+    document.getElementById('kids-trace-clear')?.addEventListener('click',()=>{clearDrawing();traceFeedback.textContent='Board cleared. Try tracing again!';});
     document.getElementById('kids-trace-prev')?.addEventListener('click',()=>{characterIndex=(characterIndex-1+languageData[currentLanguage].chars.length)%languageData[currentLanguage].chars.length;updateTrace();});
     document.getElementById('kids-trace-next')?.addEventListener('click',()=>{characterIndex=(characterIndex+1)%languageData[currentLanguage].chars.length;updateTrace();});
-    if('ResizeObserver' in window)new ResizeObserver(drawGuide).observe(traceCanvas);
+    fitCanvas();
+    if('ResizeObserver' in window)new ResizeObserver(()=>{fitCanvas();}).observe(traceCanvas);
     updateTrace();
   }
+
 })();

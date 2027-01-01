@@ -155,3 +155,10 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - `node --check` passed for `static/js/kids-fun.js`.
 - Homepage structure and required game/tracing controls were checked.
 - Full Maven build and real-device/browser interaction testing were not run in this environment. Test the six scripts and pointer tracing on Android/iOS touch browsers before production release.
+
+## Kids Fun Corner – tracing reliability update
+- Replaced canvas-rendered guide glyphs with a large DOM text guide so Odia, Hindi, Kannada, Telugu and Marathi characters use the device's installed script fonts and remain visible.
+- Added selectable green, pink, blue, orange and purple tracing pens, plus an eraser tool and clear-board action.
+- Added explicit click handlers to each complete game card so Play Now starts the selected mini-game.
+- Added cache-busting version `kids-fun.js?v=3` so browsers fetch the corrected interactions after deployment.
+- Validation: JavaScript syntax check passed; source structure and control IDs inspected. Maven and real-device/browser testing still required before production deployment.
