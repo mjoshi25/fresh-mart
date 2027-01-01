@@ -133,3 +133,11 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Added public FreshOrder getters for created, updated and customer, required by Thymeleaf order and notification templates.
 - Added a shared branded header to authenticated application pages, including mobile role-based navigation and favicon coverage.
 - Existing order/payment actions and data are unchanged. Verify notification, vendor order and vendor payment pages with existing records after deployment.
+
+
+## Kids Fun Corner
+- Added a no-login Kids Fun Corner section to the public landing page with four client-side mini-games: Fruit Memory, Count the Fruits, Fruit or Veggie sorting, and Guess the Fruit.
+- Games run locally in the browser; no child account, personal data, external game service, advertising, or backend endpoint is used.
+- Responsive game cards, keyboard focus styles, accessible status feedback and reduced-motion support are included.
+- Game scores are temporary for the current page session and are not stored or transmitted.
+- Validate the homepage on desktop and mobile and run `mvn test` / `mvn package` before production deployment.
