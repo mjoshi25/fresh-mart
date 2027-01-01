@@ -118,7 +118,7 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
       while(demoPaused){await wait(80);if(token!==demoRunToken)return;}
       const pts=strokes[i];
       const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('d',pts.map((p,j)=>(j?'L':'M')+p[0]+' '+p[1]).join(' '));
+      path.setAttribute('d',pts);
       path.setAttribute('class','kids-active-stroke');
       strokeLayer.append(path);
       const len=path.getTotalLength();

@@ -236,3 +236,15 @@
 #kids-trace-strokes .kids-stroke-marker{
   r:5.5!important;
 }
+
+/* Playback stroke must render above the centreline guide and below child input. */
+.kids-trace-board .kids-trace-guide #kids-trace-strokes{
+  display:block!important;opacity:1!important;pointer-events:none!important;
+}
+.kids-trace-board .kids-trace-guide #kids-trace-strokes .kids-active-stroke{
+  fill:none!important;stroke:#ed8700!important;stroke-width:6!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.kids-trace-board .kids-trace-guide #kids-trace-strokes .kids-stroke-marker{
+  fill:#ed8700!important;stroke:#fff!important;stroke-width:2.5!important;
+}
