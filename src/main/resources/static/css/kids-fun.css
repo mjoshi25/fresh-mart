@@ -273,3 +273,30 @@
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
 .kids-letter-navigation{justify-content:center!important;margin-top:16px!important}
+
+
+/* Manual tracing remains available; only the automated tracing assistant is removed. */
+.kids-letter-display{position:relative!important;isolation:isolate!important}
+.kids-letter-display .kids-trace-guide{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:1!important;pointer-events:none!important;
+}
+.kids-letter-display .kids-trace-guide #kids-trace-glyph{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  fill:#176b3a!important;stroke:none!important;stroke-width:0!important;
+  font-family:"Noto Sans Oriya","Noto Sans Devanagari","Noto Sans Kannada","Noto Sans Telugu",sans-serif!important;
+  font-size:190px!important;font-weight:700!important;
+}
+.kids-letter-display #kids-trace-motion,
+.kids-letter-display #kids-trace-centerline,
+.kids-letter-display #kids-trace-strokes{display:none!important}
+.kids-letter-display #kids-trace-canvas{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  z-index:5!important;background:transparent!important;
+  pointer-events:auto!important;touch-action:none!important;cursor:crosshair!important;
+}
+.kids-trace-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.kids-trace-swatch{width:38px;height:38px;border-radius:50%;background:var(--swatch);border:3px solid #fff;box-shadow:0 0 0 1px #9ba99b;cursor:pointer}
+.kids-trace-swatch.is-selected{outline:3px solid #176b3a;outline-offset:2px}
+.kids-trace-tools [aria-pressed="true"]{box-shadow:0 0 0 2px #176b3a}
