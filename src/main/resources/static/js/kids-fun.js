@@ -41,7 +41,7 @@ function initKidsCorner() {
  document.querySelectorAll('.kids-game-card[data-game]').forEach(card=>{card.addEventListener('click',e=>{e.preventDefault();startGame(card.dataset.game);});card.setAttribute('aria-label',`${card.querySelector('strong')?.textContent||games[card.dataset.game]} — Play now`);});
  byId('kids-close')?.addEventListener('click',()=>{if(area){area.hidden=true;area.style.display='none';area.setAttribute('aria-hidden','true');}content?.replaceChildren();});
 
- const canvas=byId('kids-trace-canvas'),guide=byId('kids-trace-guide');
+ const canvas=byId('kids-trace-canvas'),guide=byId('kids-trace-guide'),glyph=byId('kids-trace-glyph');
  if(canvas&&guide){
   const ctx=canvas.getContext('2d');
   const languages={
@@ -80,25 +80,34 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   }
   function startDemo(){
     stopDemo();
+    // The SVG text outline is the same glyph the child traces; no second font-rendered letter.
     guide.classList.add('is-demonstrating');
     const pause=byId('kids-trace-pause');
     if(pause){pause.disabled=false;pause.textContent='Ⅱ Pause';}
-    if(msg)msg.textContent='Watch the highlighted letter. Trace directly over this same letter with your finger or mouse.';
-    let remaining=demoSlow?5200:2600;
+    if(msg)msg.textContent='Follow the moving dotted outline, then trace over the letter.';
+    const duration=demoSlow?6500:3300;
+    guide.style.setProperty('--trace-duration',duration+'ms');
+    guide.classList.remove('trace-run');
+    void guide.getBoundingClientRect();
+    guide.classList.add('trace-run');
+    let remaining=duration;
+    let previous=Date.now();
     const tick=()=>{
       if(!guide.classList.contains('is-demonstrating'))return;
-      if(!demoPaused)remaining-=100;
+      const now=Date.now();
+      if(!demoPaused)remaining-=now-previous;
+      previous=now;
       if(remaining<=0){
         stopDemo();
-        if(msg)msg.textContent='Demonstration complete. Now trace directly over the letter yourself!';
+        if(msg)msg.textContent='Your turn! Draw over the dotted letter with your chosen colour.';
         return;
       }
-      demoTimer=setTimeout(tick,100);
+      demoTimer=setTimeout(tick,80);
     };
-    demoTimer=setTimeout(tick,100);
+    demoTimer=setTimeout(tick,80);
   }
 
-  function render(){stopDemo();const list=languages[language].chars;guide.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
+  function render(){stopDemo();const list=languages[language].chars;if(glyph)glyph.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
   document.querySelectorAll('[data-language]').forEach(b=>b.addEventListener('click',()=>{if(!languages[b.dataset.language])return;language=b.dataset.language;index=0;render();}));
   byId('kids-trace-next')?.addEventListener('click',()=>{index=(index+1)%languages[language].chars.length;render();});
   byId('kids-trace-prev')?.addEventListener('click',()=>{index=(index-1+languages[language].chars.length)%languages[language].chars.length;render();});
