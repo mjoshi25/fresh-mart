@@ -28,3 +28,18 @@
 .kids-audio-actions{display:flex;gap:8px;flex-wrap:wrap}
 .kids-audio-actions .kids-trace-button{min-height:42px}
 @media(max-width:560px){.kids-word-learning{grid-template-columns:100px 1fr;gap:12px;padding:11px}.kids-word-picture{min-height:110px;font-size:3.6rem}.kids-audio-actions{display:grid;grid-template-columns:1fr}.kids-audio-actions .kids-trace-button{width:100%;font-size:.82rem}}
+
+
+/* Keep the demonstration on the exact same rendered guide used for child tracing.
+   Do not draw a second, differently-rendered canvas glyph over the guide. */
+.kids-trace-guide.is-demonstrating {
+  color: #16834a;
+  opacity: 1;
+  animation: kids-guide-trace-pulse 1.35s ease-in-out infinite alternate;
+  text-shadow: 0 0 0.035em #16834a;
+}
+.kids-trace-guide.is-demo-paused { animation-play-state: paused; }
+@keyframes kids-guide-trace-pulse {
+  from { filter: drop-shadow(0 0 0 rgba(22,131,74,0)); }
+  to { filter: drop-shadow(0 0 0.12em rgba(22,131,74,.35)); }
+}
