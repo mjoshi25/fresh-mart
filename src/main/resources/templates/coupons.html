@@ -1,1 +1,73 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offers | ASMJ Fresh Mart</title><link rel="stylesheet" href="/css/app.css"><link rel="stylesheet" href="/css/fresh-theme.css"><link rel="stylesheet" href="/css/phase46.css"><link rel="icon" type="image/svg+xml" href="/images/favicon.svg"></head><body><header th:replace="~{fragments/header :: header}"></header><main class="container"><h1>Offers and coupons</h1><p>Fixed discounts are funded by participating vendors. Expired or disabled coupons cannot be used.</p><p th:if="${param.invalid}">Invalid coupon details or vendor account.</p><form method="post" action="/admin/coupons" th:if="${adminView}" class="panel"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><label>Code <input name="code" pattern="[A-Za-z0-9-]{3,20}" required></label><label>Discount ₹ <input type="number" name="amount" min="0.01" step="0.01" required></label><label>Minimum subtotal ₹ <input type="number" name="minimum" min="0.01" step="0.01" required></label><label>Expiry <input type="date" name="expires" required></label><button>Create coupon</button></form><article class="panel" th:each="c : ${coupons}"><h2 th:text="${c.code}"></h2><p th:text="'₹' + ${c.amount} + ' off on ₹' + ${c.minimum} + ' or more | Expires ' + ${c.expires}"></p><p th:text="${c.active ? 'Active' : 'Disabled'}"></p><form method="post" th:action="@{/admin/coupons/{code}/toggle(code=${c.code})}" th:if="${adminView}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button th:text="${c.active ? 'Disable' : 'Enable'}"></button></form><form method="post" th:action="@{/vendor/coupons/{code}/toggle(code=${c.code})}" th:unless="${adminView}"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"><button th:text="${c.vendors != null and c.vendors.contains(#authentication.name) ? 'Opt out' : 'Opt in'}"></button></form></article><a href="/dashboard">Back to dashboard</a></main></body></html>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Offers and coupons | ASMJ Fresh Mart</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/fresh-theme.css">
+  <link rel="stylesheet" href="/css/phase46.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<div class="shell coupons-shell">
+  <th:block th:if="${adminView}">
+    <aside class="sidebar" th:replace="~{fragments/navigation :: admin('coupons')}"></aside>
+  </th:block>
+  <th:block th:unless="${adminView}">
+    <aside class="sidebar" th:replace="~{fragments/navigation :: vendor('coupons')}"></aside>
+  </th:block>
+
+  <main class="coupons-main">
+    <div class="coupons-heading">
+      <div>
+        <p class="coupons-eyebrow">ASMJ Fresh Mart · Marketplace offers</p>
+        <h1>Offers and coupons</h1>
+        <p class="coupons-intro">Manage promotional discounts and vendor participation in one place.</p>
+      </div>
+      <a class="btn secondary coupons-back" href="/dashboard">Back to dashboard</a>
+    </div>
+
+    <div class="alert" th:if="${param.invalid}">Please check the coupon details and try again.</div>
+
+    <section class="panel coupon-create-panel" th:if="${adminView}">
+      <div class="coupon-section-heading">
+        <div><h2>Create a coupon</h2><p>Fixed discounts are funded by participating vendors. Expired or disabled coupons cannot be used.</p></div>
+      </div>
+      <form method="post" action="/admin/coupons" class="coupon-create-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>Coupon code <input name="code" pattern="[A-Za-z0-9-]{3,20}" placeholder="e.g. FRESH20" autocomplete="off" required></label>
+        <label>Discount amount (₹) <input type="number" name="amount" min="0.01" step="0.01" placeholder="Enter discount" required></label>
+        <label>Minimum subtotal (₹) <input type="number" name="minimum" min="0.01" step="0.01" placeholder="Enter minimum order" required></label>
+        <label>Expiry date <input type="date" name="expires" required></label>
+        <div class="coupon-form-actions"><button type="submit">Create coupon</button></div>
+      </form>
+    </section>
+
+    <section class="coupon-list-section">
+      <div class="coupon-section-heading"><div><h2 th:text="${adminView} ? 'All coupons' : 'Available vendor coupons'">Coupons</h2><p th:text="${adminView} ? 'Review coupon availability and manage activation.' : 'Choose whether your shop participates in each offer.'">Manage coupons.</p></div></div>
+      <div class="coupon-list" th:if="${coupons != null and !coupons.isEmpty()}">
+        <article class="panel coupon-card" th:each="c : ${coupons}">
+          <div class="coupon-card-top"><div><span class="coupon-label">Coupon code</span><h3 th:text="${c.code}">FRESH20</h3></div><span class="status" th:classappend="${c.active} ? ' coupon-active' : ' coupon-disabled'" th:text="${c.active ? 'Active' : 'Disabled'}">Active</span></div>
+          <p class="coupon-value"><strong th:text="'₹' + ${c.amount} + ' off'"></strong><span th:text="' on a minimum subtotal of ₹' + ${c.minimum}"></span></p>
+          <p class="coupon-expiry" th:text="'Expires: ' + ${c.expires}">Expiry</p>
+          <div class="coupon-card-actions">
+            <form method="post" th:action="@{/admin/coupons/{code}/toggle(code=${c.code})}" th:if="${adminView}">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <button type="submit" class="secondary" th:text="${c.active ? 'Disable coupon' : 'Enable coupon'}">Disable coupon</button>
+            </form>
+            <form method="post" th:action="@{/vendor/coupons/{code}/toggle(code=${c.code})}" th:unless="${adminView}">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <button type="submit" class="secondary" th:text="${c.vendors != null and c.vendors.contains(#authentication.name) ? 'Opt out of offer' : 'Participate in offer'}">Participate in offer</button>
+            </form>
+          </div>
+        </article>
+      </div>
+      <div class="empty" th:if="${coupons == null or coupons.isEmpty()}"><h3>No coupons available</h3><p>New offers will appear here when they are created.</p></div>
+    </section>
+  </main>
+</div>
+<footer class="page-footer"><a href="/info">How it works</a> · <a href="/privacy">Privacy policy</a> · ASMJ Fresh Mart</footer>
+</body>
+</html>
