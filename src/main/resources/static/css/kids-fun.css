@@ -248,3 +248,28 @@
 .kids-trace-board .kids-trace-guide #kids-trace-strokes .kids-stroke-marker{
   fill:#ed8700!important;stroke:#fff!important;stroke-width:2.5!important;
 }
+
+
+/* Display-only letter board: tracing assistance has been removed. */
+.kids-letter-display{
+  position:relative!important;display:grid!important;place-items:center!important;
+  min-height:300px!important;overflow:hidden!important;
+  background:#fff!important;
+}
+.kids-letter-display .kids-trace-guide{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:block!important;pointer-events:none!important;z-index:1!important;
+}
+.kids-letter-display #kids-trace-glyph{
+  display:block!important;opacity:1!important;visibility:visible!important;
+  fill:#176b3a!important;stroke:none!important;stroke-width:0!important;
+  font-family:"Noto Sans Oriya","Noto Sans Devanagari","Noto Sans Kannada","Noto Sans Telugu",sans-serif!important;
+  font-size:190px!important;font-weight:700!important;
+}
+.kids-letter-display #kids-trace-motion,
+.kids-letter-display #kids-trace-centerline,
+.kids-letter-display #kids-trace-strokes,
+.kids-letter-display #kids-trace-canvas{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+.kids-letter-navigation{justify-content:center!important;margin-top:16px!important}
