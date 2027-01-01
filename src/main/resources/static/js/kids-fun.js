@@ -74,16 +74,24 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   const strokeLayer=byId('kids-trace-strokes');
   // Verified starter demonstrations are stored as separate strokes in board coordinates.
   // Unsupported letters deliberately do not fall back to misleading font-outline animation.
+  /*
+   * Handwriting lesson data.
+   * Each character maps to ordered SVG centreline paths, not a font outline.
+   * Status must be "reviewed" before a path is presented as a teaching standard.
+   * The supplied Odia example is a visual draft based on the user's drawing and
+   * is deliberately labelled "prototype" pending teacher/parent confirmation.
+   */
   const strokeLessons={
-    // Single-centreline teaching paths. Coordinates follow the child's pen centre,
-    // not the two outer edges of a font outline. Initial verified visual prototype:
-    // Odia letter ଅ, based on the user's supplied handwriting reference.
     odia:{
-      'ଅ':[
-        [[320,88],[300,72],[272,70],[250,82],[238,101],[240,119],[255,132],[278,138],[301,132],[316,116],[321,98],[315,82],[300,72]],
-        [[320,88],[340,73],[365,72],[385,82],[395,98],[392,116],[378,130],[357,136],[338,130],[326,116]],
-        [[255,132],[235,148],[220,172],[218,202],[229,224],[251,237],[285,241],[320,235],[351,220],[373,197],[387,168],[392,137],[392,110],[392,86],[392,66]]
-      ]
+      'ଅ':{
+        status:'prototype',
+        source:'user handwriting reference',
+        strokes:[
+          'M 320 88 C 302 68 271 68 250 82 C 229 96 230 122 248 134 C 267 147 299 142 316 124 C 330 109 327 91 312 80',
+          'M 320 88 C 339 69 369 70 386 86 C 403 102 395 126 375 136 C 355 146 332 137 322 119',
+          'M 255 132 C 232 145 216 171 216 198 C 216 226 238 244 270 246 C 309 249 350 234 374 207 C 393 185 394 155 394 126 L 394 68'
+        ]
+      }
     }
   };
   let demoTimer=null,demoPaused=false;
@@ -139,35 +147,37 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   function startDemo(){
     stopDemo();
     const letter=languages[language].chars[index];
-    const lesson=strokeLessons[language]?.[letter] || (language==='english'?strokeLessons.english[letter]:null);
+    const lessonData=strokeLessons[language]?.[letter];
+    const lesson=lessonData?.strokes;
     if(!lesson){
-      if(msg)msg.textContent='A verified stroke-by-stroke demonstration is not available for this letter yet. You can still trace the dotted guide.';
+      if(msg)msg.textContent='A single-line handwriting lesson is not available for this letter yet. You can still practise drawing, but no stroke-order demonstration is shown.';
       return;
     }
     const token=demoRunToken;
     guide.classList.add('is-demonstrating');
     const pause=byId('kids-trace-pause');if(pause){pause.disabled=false;pause.textContent='Ⅱ Pause';}
-    if(msg)msg.textContent='Watch stroke 1, then the next stroke. Follow the moving dot.';
+    if(msg)msg.textContent=lessonData.status==='prototype'?'Prototype demonstration: please confirm the stroke order before using this as a handwriting standard.':'Watch stroke 1, then the next stroke. Follow the moving dot.';
     runStrokeLesson(token,lesson);
   }
 
   function drawCenterlineGuide(letter){
     if(!centerline)return;
     centerline.replaceChildren();
-    const strokes=strokeLessons[language]?.[letter];
-    if(!strokes)return;
+    const lesson=strokeLessons[language]?.[letter];
+    if(!lesson)return;
     const ns='http://www.w3.org/2000/svg';
-    strokes.forEach((pts,i)=>{
+    lesson.strokes.forEach((d,i)=>{
       const path=document.createElementNS(ns,'path');
-      path.setAttribute('d',pts.map((p,j)=>(j?'L':'M')+p[0]+' '+p[1]).join(' '));
+      path.setAttribute('d',d);
       path.setAttribute('class','kids-centerline-path');
       centerline.append(path);
-      const start=document.createElementNS(ns,'circle');
-      start.setAttribute('cx',pts[0][0]);start.setAttribute('cy',pts[0][1]);
-      start.setAttribute('r','5');start.setAttribute('class','kids-centerline-start');
-      centerline.append(start);
+      const startPoint=path.getPointAtLength(0);
+      const dot=document.createElementNS(ns,'circle');
+      dot.setAttribute('cx',startPoint.x);dot.setAttribute('cy',startPoint.y);
+      dot.setAttribute('r','5');dot.setAttribute('class','kids-centerline-start');
+      centerline.append(dot);
       const number=document.createElementNS(ns,'text');
-      number.setAttribute('x',pts[0][0]+9);number.setAttribute('y',pts[0][1]-8);
+      number.setAttribute('x',startPoint.x+9);number.setAttribute('y',startPoint.y-8);
       number.setAttribute('class','kids-centerline-number');number.textContent=String(i+1);
       centerline.append(number);
     });
@@ -189,7 +199,7 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
     byId('kids-trace-speed').textContent=demoSlow?'🐢 Slow: On':'⚡ Normal: On';
     if(guide.classList.contains('is-demonstrating'))startDemo();
   });
-  byId('kids-trace-clear')?.addEventListener('click',()=>{stopDemo();clear();if(msg)msg.textContent='Board cleared. Try again!';});
+  byId('kids-trace-clear')?.addEventListener('click',()=>{stopDemo();clear();if(msg)msg.textContent='Your drawing has been cleared. The tracing guide is still ready.';});
   function speak(text,lang,rate=0.85){if(!('speechSynthesis'in window)){if(msg)msg.textContent='Audio is not supported by this browser. Try a recent Chrome browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith(lang.toLowerCase()));if(v)u.voice=v;u.onstart=()=>{if(msg)msg.textContent='Playing pronunciation…';};u.onerror=()=>{if(msg)msg.textContent='This device may not have a voice installed for this language.';};u.onend=()=>{if(msg)msg.textContent='Listen again or continue tracing.';};window.speechSynthesis.speak(u);}
   const voiceCodes={odia:'or-IN',english:'en-IN',hindi:'hi-IN',kannada:'kn-IN',telugu:'te-IN',marathi:'mr-IN'};
   function currentMatchingWord(){const letter=languages[language].chars[index];return words[language].find(w=>w[3]===letter.toLocaleUpperCase());}
