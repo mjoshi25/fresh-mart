@@ -153,3 +153,23 @@
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
 }
 .kids-trace-board .kids-trace-guide.is-demonstrating #kids-trace-motion{opacity:0}
+
+
+/* Single-line centreline guide, matching the pen path rather than a hollow font outline. */
+#kids-trace-centerline{pointer-events:none}
+#kids-trace-centerline .kids-centerline-path{
+  fill:none;stroke:#aebca7;stroke-width:5.5;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:2 8;opacity:.95;
+}
+#kids-trace-centerline .kids-centerline-start{fill:#16834a;stroke:#fff;stroke-width:2}
+#kids-trace-centerline .kids-centerline-number{
+  font:700 15px system-ui,sans-serif;fill:#176b3a;
+  paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;
+}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-glyph,
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-motion{opacity:0}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline .kids-centerline-path{
+  stroke:#9eae97;stroke-width:5.5;stroke-dasharray:2 8;
+}
+#kids-trace-strokes .kids-active-stroke{stroke-width:7!important}
