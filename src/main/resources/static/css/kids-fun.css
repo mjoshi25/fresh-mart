@@ -173,3 +173,25 @@
   stroke:#9eae97;stroke-width:5.5;stroke-dasharray:2 8;
 }
 #kids-trace-strokes .kids-active-stroke{stroke-width:7!important}
+
+
+/* Supported centreline lessons must never show the font's hollow outline beneath them. */
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-glyph,
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-motion{
+  display:none!important;opacity:0!important;stroke:none!important;
+}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline{
+  display:block!important;opacity:1!important;
+}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline .kids-centerline-path{
+  fill:none!important;stroke:#aab8a3!important;stroke-width:6!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-dasharray:1.5 8!important;opacity:1!important;
+}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline .kids-centerline-start{
+  fill:#16834a!important;stroke:#fff!important;stroke-width:2.5!important;
+}
+.kids-trace-board .kids-trace-guide.has-centerline #kids-trace-centerline .kids-centerline-number{
+  font:700 15px system-ui,sans-serif!important;fill:#176b3a!important;
+  stroke:#fff!important;stroke-width:3px!important;paint-order:stroke!important;
+}
