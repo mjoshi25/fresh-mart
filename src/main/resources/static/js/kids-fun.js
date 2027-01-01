@@ -123,34 +123,78 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   byId('kids-audio-slow')?.addEventListener('click',()=>{const w=currentMatchingWord();if(w)speak(w[1],voiceCodes[language],0.58);else if(msg)msg.textContent='No matching word is available for this letter yet.';});
   document.querySelectorAll('[data-pen-color]').forEach(b=>b.addEventListener('click',()=>{pen=b.dataset.penColor;eraser=false;document.querySelectorAll('[data-pen-color]').forEach(x=>{const on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));});byId('kids-trace-eraser')?.setAttribute('aria-pressed','false');if(msg)msg.textContent='Pen selected. Happy tracing!';}));
   byId('kids-trace-eraser')?.addEventListener('click',()=>{eraser=true;document.querySelectorAll('[data-pen-color]').forEach(x=>{x.classList.remove('is-selected');x.setAttribute('aria-pressed','false');});byId('kids-trace-eraser').setAttribute('aria-pressed','true');if(msg)msg.textContent='Eraser selected. Draw over your marks to erase.';});
-  const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  // Convert pointer coordinates from CSS pixels into the canvas backing store.
+  // This keeps drawing aligned on high-DPI screens and responsive layouts.
+  const point=e=>{
+    const r=canvas.getBoundingClientRect();
+    return {
+      x:(e.clientX-r.left)*(canvas.width/r.width),
+      y:(e.clientY-r.top)*(canvas.height/r.height)
+    };
+  };
   canvas.style.pointerEvents='auto';
+  canvas.style.touchAction='none';
   guide.style.pointerEvents='none';
-  canvas.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    stopDemo();
-    drawing=true;last=point(e);
-    try{canvas.setPointerCapture(e.pointerId);}catch(_){/* capture may be unavailable in embedded browsers */}
+
+  function paintSegment(from,to){
+    const width=canvas.width/(canvas.getBoundingClientRect().width||1);
+    ctx.save();
     ctx.globalCompositeOperation=eraser?'destination-out':'source-over';
-    ctx.fillStyle=pen;ctx.strokeStyle=pen;ctx.lineWidth=eraser?28:9;
-    ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=pen;
+    ctx.fillStyle=pen;
+    ctx.lineWidth=(eraser?30:10)*width;
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    if(from.x===to.x && from.y===to.y){
+      ctx.beginPath();
+      ctx.arc(to.x,to.y,ctx.lineWidth/2,0,Math.PI*2);
+      ctx.fill();
+    }else{
+      ctx.beginPath();
+      ctx.moveTo(from.x,from.y);
+      ctx.lineTo(to.x,to.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' && e.button!==0)return;
     e.preventDefault();
-  });
+    stopDemo();
+    drawing=true;
+    last=point(e);
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    paintSegment(last,last);
+    if(msg)msg.textContent=eraser?'Erasing your marks…':'Great! Keep tracing over the letter.';
+  },{passive:false});
   canvas.addEventListener('pointermove',e=>{
     if(!drawing)return;
-    const p=point(e);
-    ctx.globalCompositeOperation=eraser?'destination-out':'source-over';
-    ctx.strokeStyle=pen;ctx.lineWidth=eraser?28:9;
-    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;
     e.preventDefault();
-  });
-  const stop=()=>{drawing=false;last=null;ctx.globalCompositeOperation='source-over';};
-  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+    const p=point(e);
+    paintSegment(last,p);
+    last=p;
+  },{passive:false});
+  const stop=()=>{drawing=false;last=null;};
+  canvas.addEventListener('pointerup',stop);
+  canvas.addEventListener('pointercancel',stop);
+  canvas.addEventListener('lostpointercapture',stop);
   function sizeCanvas(){
-    const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
-    canvasDpr=Math.min(2,window.devicePixelRatio||1);
-    canvas.width=Math.round(r.width*canvasDpr);canvas.height=Math.round(r.height*canvasDpr);
-    ctx.setTransform(canvasDpr,0,0,canvasDpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+    const r=canvas.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+    if(canvas.width===w && canvas.height===h)return;
+    let saved=null;
+    if(canvas.width>0&&canvas.height>0){
+      saved=document.createElement('canvas');
+      saved.width=canvas.width;saved.height=canvas.height;
+      saved.getContext('2d').drawImage(canvas,0,0);
+    }
+    canvas.width=w;canvas.height=h;
+    const next=canvas.getContext('2d');
+    next.setTransform(1,0,0,1,0,0);
+    next.lineCap='round';next.lineJoin='round';
+    if(saved)next.drawImage(saved,0,0,w,h);
   }
   sizeCanvas();if('ResizeObserver'in window)new ResizeObserver(()=>{sizeCanvas();}).observe(canvas);render();
  }
