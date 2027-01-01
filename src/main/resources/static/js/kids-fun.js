@@ -63,11 +63,40 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   let language='odia',index=0,pen='#176b3a',eraser=false,drawing=false,last=null;
   const msg=byId('kids-trace-feedback'),label=byId('kids-trace-language'),progress=byId('kids-trace-progress');
   function clear(){const r=canvas.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);drawing=false;last=null;}
-  function render(){const list=languages[language].chars;guide.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
+  let demoTimer=null,demoPaused=false,demoSlow=true,demoProgress=0;
+  function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;}demoPaused=false;const p=byId('kids-trace-pause');if(p){p.disabled=true;p.textContent='Ⅱ Pause';}}
+  function drawDemoFrame(){
+    const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
+    ctx.clearRect(0,0,w,h);
+    const letter=languages[language].chars[index];
+    ctx.save();ctx.font=`bold ${Math.min(w*0.48,h*0.76)}px "Noto Sans",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='#16834a';ctx.lineWidth=7;ctx.setLineDash([Math.max(1,Math.min(w,h)*0.018),Math.max(1,Math.min(w,h)*0.012)]);
+    const measured=ctx.measureText(letter),approx=Math.max(1,(measured.width+Math.min(w,h))*2);
+    ctx.setLineDash([approx*demoProgress,approx*2]);
+    ctx.strokeText(letter,w/2,h/2);
+    ctx.restore();
+  }
+  function startDemo(){
+    stopDemo();demoProgress=0;drawDemoFrame();
+    const pause=byId('kids-trace-pause');if(pause){pause.disabled=false;pause.textContent='Ⅱ Pause';}
+    if(msg)msg.textContent='Watch the letter appear slowly. Then try tracing it yourself.';
+    demoTimer=setInterval(()=>{
+      if(demoPaused)return;
+      demoProgress=Math.min(1,demoProgress+(demoSlow?0.012:0.035));drawDemoFrame();
+      if(demoProgress>=1){stopDemo();if(msg)msg.textContent='Demonstration complete. Now trace the letter yourself!';}
+    },demoSlow?70:35);
+  }
+
+  function render(){stopDemo();const list=languages[language].chars;guide.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
   document.querySelectorAll('[data-language]').forEach(b=>b.addEventListener('click',()=>{if(!languages[b.dataset.language])return;language=b.dataset.language;index=0;render();}));
   byId('kids-trace-next')?.addEventListener('click',()=>{index=(index+1)%languages[language].chars.length;render();});
   byId('kids-trace-prev')?.addEventListener('click',()=>{index=(index-1+languages[language].chars.length)%languages[language].chars.length;render();});
-  byId('kids-trace-clear')?.addEventListener('click',()=>{clear();if(msg)msg.textContent='Board cleared. Try again!';});
+  byId('kids-trace-show')?.addEventListener('click',startDemo);
+  byId('kids-trace-replay')?.addEventListener('click',startDemo);
+  byId('kids-trace-pause')?.addEventListener('click',()=>{demoPaused=!demoPaused;byId('kids-trace-pause').textContent=demoPaused?'▶ Resume':'Ⅱ Pause';});
+  byId('kids-trace-speed')?.addEventListener('click',()=>{demoSlow=!demoSlow;byId('kids-trace-speed').textContent=demoSlow?'🐢 Slow: On':'⚡ Normal: On';});
+  byId('kids-trace-clear')?.addEventListener('click',()=>{stopDemo();clear();if(msg)msg.textContent='Board cleared. Try again!';});
   function speak(text,lang,rate=0.85){if(!('speechSynthesis'in window)){if(msg)msg.textContent='Audio is not supported by this browser. Try a recent Chrome browser.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith(lang.toLowerCase()));if(v)u.voice=v;u.onstart=()=>{if(msg)msg.textContent='Playing pronunciation…';};u.onerror=()=>{if(msg)msg.textContent='This device may not have a voice installed for this language.';};u.onend=()=>{if(msg)msg.textContent='Listen again or continue tracing.';};window.speechSynthesis.speak(u);}
   const voiceCodes={odia:'or-IN',english:'en-IN',hindi:'hi-IN',kannada:'kn-IN',telugu:'te-IN',marathi:'mr-IN'};
   function currentMatchingWord(){const letter=languages[language].chars[index];return words[language].find(w=>w[3]===letter.toLocaleUpperCase());}
