@@ -141,3 +141,17 @@ Spring Security explicitly permits unauthenticated GET access to /js/registratio
 - Responsive game cards, keyboard focus styles, accessible status feedback and reduced-motion support are included.
 - Game scores are temporary for the current page session and are not stored or transmitted.
 - Validate the homepage on desktop and mobile and run `mvn test` / `mvn package` before production deployment.
+
+
+## Kids Fun Corner – interaction and language tracing update
+
+- Reworked game launch handling with delegated click events so the complete game card, including its visible “Play now” label, starts the selected game. The game panel is explicitly revealed and scrolls into view.
+- Added starter character tracing sequences for Odia, English, Hindi, Kannada, Telugu and Marathi.
+- Tracing supports touch, stylus and mouse through Pointer Events; includes clear, previous and next controls and progress display.
+- Practice is local to the browser. No child account, personal details, remote API or tracking is used.
+- Language sequences are starter practice sets, not a claim of a complete or pedagogically reviewed alphabet curriculum.
+
+### Validation for this update
+- `node --check` passed for `static/js/kids-fun.js`.
+- Homepage structure and required game/tracing controls were checked.
+- Full Maven build and real-device/browser interaction testing were not run in this environment. Test the six scripts and pointer tracing on Android/iOS touch browsers before production release.

@@ -20,8 +20,26 @@
     <p class="kids-feedback" id="kids-feedback" role="status">Have fun and try your best!</p>
     <div class="kids-score" id="kids-score" aria-live="polite">⭐ Stars: 0</div>
   </div>
-  <p class="kids-note">Games are just for fun. No account, personal details or downloads required.</p>
+  <div class="kids-language" id="kids-language" aria-labelledby="kids-language-title">
+    <div class="kids-language-heading"><div><p class="eyebrow">WRITE • TRACE • LEARN</p><h3 id="kids-language-title">Learn Languages Through Tracing ✍️</h3><p>Choose a language and practise letters with your finger or mouse.</p></div><span aria-hidden="true">🌈</span></div>
+    <div class="kids-language-list" role="group" aria-label="Choose a language">
+      <button type="button" class="kids-language-choice is-active" data-language="odia">ଓଡ଼ିଆ</button>
+      <button type="button" class="kids-language-choice" data-language="english">English</button>
+      <button type="button" class="kids-language-choice" data-language="hindi">हिन्दी</button>
+      <button type="button" class="kids-language-choice" data-language="kannada">ಕನ್ನಡ</button>
+      <button type="button" class="kids-language-choice" data-language="telugu">తెలుగు</button>
+      <button type="button" class="kids-language-choice" data-language="marathi">मराठी</button>
+    </div>
+    <div class="kids-trace-panel">
+      <div class="kids-trace-meta"><strong id="kids-trace-language">ଓଡ଼ିଆ tracing</strong><span id="kids-trace-progress">Letter 1</span></div>
+      <p class="kids-trace-instruction" id="kids-trace-instruction">Trace the dotted letter slowly.</p>
+      <div class="kids-trace-board"><canvas id="kids-trace-canvas" width="640" height="300" aria-label="Letter tracing board. Draw over the faint letter with your finger or mouse."></canvas></div>
+      <div class="kids-trace-actions"><button type="button" class="kids-trace-button secondary" id="kids-trace-clear">Clear</button><button type="button" class="kids-trace-button" id="kids-trace-prev">← Previous</button><button type="button" class="kids-trace-button" id="kids-trace-next">Next letter →</button></div>
+      <p class="kids-trace-feedback" id="kids-trace-feedback" role="status">Start tracing the big letter!</p>
+    </div>
+  </div>
+  <p class="kids-note">Games and tracing are just for fun. No account, personal details or downloads required.</p>
 </section>
 <section><p class="eyebrow">WHY SHOP WITH US?</p><h2>Fresh shopping made easy</h2><div class="cards"><article><span>🥕</span><h3>Local produce</h3><p>Explore vegetables and fruits from local shops.</p></article><article><span>🧺</span><h3>Simple ordering</h3><p>Browse products, choose a shop and place your order.</p></article><article><span>💳</span><h3>Pay your vendor</h3><p>Use cash or UPI according to the shop's available payment options.</p></article></div></section>
 <section class="vendor"><div><p class="eyebrow">GROW YOUR LOCAL BUSINESS</p><h2>Own a fruit or vegetable shop?</h2><p>Reach more customers, manage your products and set your own selling prices.</p><ul><li>Register your shop and submit it for admin approval.</li><li>Manage products, availability and incoming orders.</li><li>Customers pay you directly; commissions are managed separately.</li></ul><a class="btn" href="/register?role=VENDOR" sec:authorize="isAnonymous()">Register as a vendor →</a><a class="btn" href="/vendor/shop" sec:authorize="hasRole('VENDOR')">Manage your shop →</a><a href="/info">Learn how it works →</a></div><img src="/images/logo.svg" alt="" aria-hidden="true"></section>
-<section><p class="eyebrow">GET STARTED</p><h2>How it works</h2><div class="cards"><article><span>1</span><h3>Discover</h3><p>Browse products and local shops.</p></article><article><span>2</span><h3>Order</h3><p>Add products from one shop and choose pickup or delivery if offered.</p></article><article><span>3</span><h3>Pay directly</h3><p>Complete payment with your vendor.</p></article></div></section></main><footer><strong>ASMJ Fresh Mart</strong><p>Connecting neighbourhood shops and customers.</p><a href="/products">Browse products</a><a href="/info">How it works</a><a href="/privacy">Privacy policy</a><p>© 2026 ASMJ Fresh Mart</p></footer><script src="/js/kids-fun.js" defer></script></body></html>
+<section><p class="eyebrow">GET STARTED</p><h2>How it works</h2><div class="cards"><article><span>1</span><h3>Discover</h3><p>Browse products and local shops.</p></article><article><span>2</span><h3>Order</h3><p>Add products from one shop and choose pickup or delivery if offered.</p></article><article><span>3</span><h3>Pay directly</h3><p>Complete payment with your vendor.</p></article></div></section></main><footer><strong>ASMJ Fresh Mart</strong><p>Connecting neighbourhood shops and customers.</p><a href="/products">Browse products</a><a href="/info">How it works</a><a href="/privacy">Privacy policy</a><p>© 2026 ASMJ Fresh Mart</p></footer><script src="/js/kids-fun.js?v=2" defer></script></body></html>
