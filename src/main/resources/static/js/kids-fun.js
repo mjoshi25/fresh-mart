@@ -41,7 +41,7 @@ function initKidsCorner() {
  document.querySelectorAll('.kids-game-card[data-game]').forEach(card=>{card.addEventListener('click',e=>{e.preventDefault();startGame(card.dataset.game);});card.setAttribute('aria-label',`${card.querySelector('strong')?.textContent||games[card.dataset.game]} — Play now`);});
  byId('kids-close')?.addEventListener('click',()=>{if(area){area.hidden=true;area.style.display='none';area.setAttribute('aria-hidden','true');}content?.replaceChildren();});
 
- const canvas=byId('kids-trace-canvas'),guide=byId('kids-trace-guide'),glyph=byId('kids-trace-glyph');
+ const canvas=byId('kids-trace-canvas'),guide=byId('kids-trace-guide'),glyph=byId('kids-trace-glyph'),motion=byId('kids-trace-motion');
  if(canvas&&guide){
   const ctx=canvas.getContext('2d');
   const languages={
@@ -84,7 +84,7 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
     guide.classList.add('is-demonstrating');
     const pause=byId('kids-trace-pause');
     if(pause){pause.disabled=false;pause.textContent='Ⅱ Pause';}
-    if(msg)msg.textContent='Follow the moving dotted outline, then trace over the letter.';
+    if(msg)msg.textContent='Watch the bright moving marker travel around the letter. Follow its path, then try it yourself.';
     const duration=demoSlow?6500:3300;
     guide.style.setProperty('--trace-duration',duration+'ms');
     guide.classList.remove('trace-run');
@@ -99,7 +99,7 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
       previous=now;
       if(remaining<=0){
         stopDemo();
-        if(msg)msg.textContent='Your turn! Draw over the dotted letter with your chosen colour.';
+        if(msg)msg.textContent='Your turn! Trace over the dotted letter with your chosen colour.';
         return;
       }
       demoTimer=setTimeout(tick,80);
@@ -107,7 +107,7 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
     demoTimer=setTimeout(tick,80);
   }
 
-  function render(){stopDemo();const list=languages[language].chars;if(glyph)glyph.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
+  function render(){stopDemo();const list=languages[language].chars;if(glyph)glyph.textContent=list[index];if(motion)motion.textContent=list[index];label.textContent=`${languages[language].name} tracing`;progress.textContent=`Letter ${index+1} of ${list.length}`;const tracedLetter=list[index];const word=words[language].find(w=>w[3]===tracedLetter.toLocaleUpperCase());byId('kids-word-letter').textContent=tracedLetter;byId('kids-word-picture').textContent=word?word[0]:'🔤';byId('kids-word-picture').setAttribute('aria-label',word?word[2]+' picture':'No matching example available for '+tracedLetter);byId('kids-word-native').textContent=word?word[1]:'Let’s practise this letter';byId('kids-word-english').textContent=word?word[2]:'A matching word will be added for this letter.';document.querySelectorAll('[data-language]').forEach(b=>{const active=b.dataset.language===language;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});clear();if(msg)msg.textContent='Trace the big letter with your finger or mouse. Select Next letter when ready.';}
   document.querySelectorAll('[data-language]').forEach(b=>b.addEventListener('click',()=>{if(!languages[b.dataset.language])return;language=b.dataset.language;index=0;render();}));
   byId('kids-trace-next')?.addEventListener('click',()=>{index=(index+1)%languages[language].chars.length;render();});
   byId('kids-trace-prev')?.addEventListener('click',()=>{index=(index-1+languages[language].chars.length)%languages[language].chars.length;render();});
@@ -132,61 +132,50 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
   byId('kids-audio-slow')?.addEventListener('click',()=>{const w=currentMatchingWord();if(w)speak(w[1],voiceCodes[language],0.58);else if(msg)msg.textContent='No matching word is available for this letter yet.';});
   document.querySelectorAll('[data-pen-color]').forEach(b=>b.addEventListener('click',()=>{pen=b.dataset.penColor;eraser=false;document.querySelectorAll('[data-pen-color]').forEach(x=>{const on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));});byId('kids-trace-eraser')?.setAttribute('aria-pressed','false');if(msg)msg.textContent='Pen selected. Happy tracing!';}));
   byId('kids-trace-eraser')?.addEventListener('click',()=>{eraser=true;document.querySelectorAll('[data-pen-color]').forEach(x=>{x.classList.remove('is-selected');x.setAttribute('aria-pressed','false');});byId('kids-trace-eraser').setAttribute('aria-pressed','true');if(msg)msg.textContent='Eraser selected. Draw over your marks to erase.';});
-  // Convert pointer coordinates from CSS pixels into the canvas backing store.
-  // This keeps drawing aligned on high-DPI screens and responsive layouts.
-  const point=e=>{
+  // Draw in CSS-pixel coordinates. The transform maps those coordinates to
+  // the high-DPI backing store, preventing invisible/off-board strokes.
+  function canvasPoint(e){
     const r=canvas.getBoundingClientRect();
-    return {
-      x:(e.clientX-r.left)*(canvas.width/r.width),
-      y:(e.clientY-r.top)*(canvas.height/r.height)
-    };
-  };
+    return {x:e.clientX-r.left,y:e.clientY-r.top};
+  }
+  function preparePen(){
+    const r=canvas.getBoundingClientRect();
+    const sx=canvas.width/(r.width||1), sy=canvas.height/(r.height||1);
+    ctx.setTransform(sx,0,0,sy,0,0);
+    ctx.globalCompositeOperation=eraser?'destination-out':'source-over';
+    ctx.strokeStyle=pen;ctx.fillStyle=pen;
+    ctx.lineWidth=eraser?34:11;
+    ctx.lineCap='round';ctx.lineJoin='round';
+  }
   canvas.style.pointerEvents='auto';
   canvas.style.touchAction='none';
+  canvas.style.userSelect='none';
   guide.style.pointerEvents='none';
-
   function paintSegment(from,to){
-    const width=canvas.width/(canvas.getBoundingClientRect().width||1);
-    ctx.save();
-    ctx.globalCompositeOperation=eraser?'destination-out':'source-over';
-    ctx.strokeStyle=pen;
-    ctx.fillStyle=pen;
-    ctx.lineWidth=(eraser?30:10)*width;
-    ctx.lineCap='round';
-    ctx.lineJoin='round';
-    if(from.x===to.x && from.y===to.y){
-      ctx.beginPath();
-      ctx.arc(to.x,to.y,ctx.lineWidth/2,0,Math.PI*2);
-      ctx.fill();
+    preparePen();
+    if(Math.hypot(to.x-from.x,to.y-from.y)<0.5){
+      ctx.beginPath();ctx.arc(to.x,to.y,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
     }else{
-      ctx.beginPath();
-      ctx.moveTo(from.x,from.y);
-      ctx.lineTo(to.x,to.y);
-      ctx.stroke();
+      ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
     }
-    ctx.restore();
   }
   canvas.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse' && e.button!==0)return;
-    e.preventDefault();
-    stopDemo();
-    drawing=true;
-    last=point(e);
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    e.preventDefault();stopDemo();drawing=true;last=canvasPoint(e);
     try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     paintSegment(last,last);
-    if(msg)msg.textContent=eraser?'Erasing your marks…':'Great! Keep tracing over the letter.';
+    if(msg)msg.textContent=eraser?'Erasing your marks…':'Tracing! Keep your finger or mouse on the letter.';
   },{passive:false});
   canvas.addEventListener('pointermove',e=>{
     if(!drawing)return;
     e.preventDefault();
-    const p=point(e);
-    paintSegment(last,p);
-    last=p;
+    const p=canvasPoint(e);paintSegment(last,p);last=p;
   },{passive:false});
   const stop=()=>{drawing=false;last=null;};
   canvas.addEventListener('pointerup',stop);
   canvas.addEventListener('pointercancel',stop);
   canvas.addEventListener('lostpointercapture',stop);
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
   function sizeCanvas(){
     const r=canvas.getBoundingClientRect();
     if(!r.width||!r.height)return;
@@ -205,7 +194,10 @@ telugu:[["🍌", "అరటి", "Banana", "అ"], ["🐄", "ఆవు", "Cow", 
     next.lineCap='round';next.lineJoin='round';
     if(saved)next.drawImage(saved,0,0,w,h);
   }
-  sizeCanvas();if('ResizeObserver'in window)new ResizeObserver(()=>{sizeCanvas();}).observe(canvas);render();
+  sizeCanvas();
+  if('ResizeObserver'in window)new ResizeObserver(()=>{sizeCanvas();}).observe(canvas);
+  window.addEventListener('orientationchange',()=>requestAnimationFrame(sizeCanvas));
+  render();
  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initKidsCorner,{once:true});else initKidsCorner();

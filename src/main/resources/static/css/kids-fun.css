@@ -103,3 +103,41 @@
 @media(max-width:520px){
   .kids-trace-board .kids-trace-guide text{font-size:205px}
 }
+
+/* Ensure the transparent drawing surface is always the top interactive layer. */
+.kids-trace-board{position:relative!important;isolation:isolate!important}
+.kids-trace-board .kids-trace-guide{position:absolute!important;z-index:1!important;pointer-events:none!important}
+.kids-trace-board #kids-trace-canvas{
+ position:absolute!important;inset:0!important;z-index:20!important;
+ display:block!important;width:100%!important;height:100%!important;
+ background:transparent!important;pointer-events:auto!important;
+ touch-action:none!important;cursor:crosshair!important;
+}
+
+
+/* Visible "watch me" demonstration: a bright dash travels along the actual SVG
+   glyph outline, while the faint dotted copy remains as the child's guide. */
+.kids-trace-board .kids-trace-guide #kids-trace-motion{
+  fill:none;
+  stroke:#ef8b00;
+  stroke-width:13;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:0 1800;
+  stroke-dashoffset:0;
+  opacity:0;
+  filter:drop-shadow(0 1px 2px rgba(90,55,0,.45));
+  pointer-events:none;
+}
+.kids-trace-board .kids-trace-guide.trace-run #kids-trace-motion{
+  opacity:1;
+  stroke-dasharray:22 1800;
+  animation:kids-trace-marker var(--trace-duration,6500ms) linear forwards;
+}
+.kids-trace-board .kids-trace-guide.is-demo-paused #kids-trace-motion{
+  animation-play-state:paused;
+}
+@keyframes kids-trace-marker{
+  from{stroke-dashoffset:1800;opacity:1}
+  to{stroke-dashoffset:0;opacity:1}
+}
