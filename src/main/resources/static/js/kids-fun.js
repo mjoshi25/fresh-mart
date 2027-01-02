@@ -2,7 +2,7 @@
 'use strict';
 function initKidsCorner() {
  const byId=id=>document.getElementById(id);
- const games={memory:'Fruit Memory',count:'Count the Fruits',sort:'Fruit or Veggie?',guess:'Guess the Fruit',odd:'Find the Odd One Out',healthy:'Healthy Food Hero'};
+ const games={memory:'Fruit Memory',count:'Count the Fruits',sort:'Fruit or Veggie?',guess:'Guess the Fruit',odd:'Find the Odd One Out',healthy:'Healthy Food Hero',shapes:'Shape Safari',numbers:'Number Train',animals:'Animal Homes'};
  const area=byId('kids-play-area'),content=byId('kids-game-content'),title=byId('kids-game-title'),feedback=byId('kids-feedback'),score=byId('kids-score');
  let stars=0, memoryOpen=[], memoryMatched=[], memoryBusy=false, guessIndex=0, sortQueue=[], sortIndex=0;
  const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
@@ -14,7 +14,7 @@ function initKidsCorner() {
   area.hidden=false;area.style.display='block';area.setAttribute('aria-hidden','false');
   title.textContent=games[key];content.replaceChildren();if(score)score.textContent=`⭐ Stars: ${stars}`;
   say('You can do it!');
-  ({memory:memoryGame,count:countGame,sort:sortGame,guess:guessGame,odd:oddGame,healthy:healthyGame})[key]();
+  ({memory:memoryGame,count:countGame,sort:sortGame,guess:guessGame,odd:oddGame,healthy:healthyGame,shapes:shapesGame,numbers:numbersGame,animals:animalsGame})[key]();
   area.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
  }
  function memoryGame(){
@@ -127,6 +127,52 @@ Which basket does it belong in?`;choices.className='kids-options';
    const q=qs[i],count=document.createElement('p'),prompt=document.createElement('p'),opts=document.createElement('div');count.className='kids-question-count';count.textContent=`Question ${i+1} of ${qs.length}`;prompt.className='kids-prompt';prompt.textContent=q.q;opts.className='kids-options';shuffle(q.o).forEach(a=>opts.append(makeButton(a,()=>{if(a===q.a){award(`Correct! ${q.why} 🌟`);i++;opts.replaceChildren(makeButton(i<qs.length?'Next question →':'See result →',show));}else say('Nice try! Think about what keeps our body healthy.');})));content.replaceChildren(count,prompt,opts);
   };show();
  }
+
+ function runMiniQuiz(titleText,questions,finishText){
+  let i=0,correct=0;
+  const show=()=>{
+   if(i>=questions.length){
+    const p=document.createElement('p');p.className='kids-prompt';p.textContent=`🏆 ${finishText} You got ${correct} of ${questions.length} right!`;
+    content.replaceChildren(p,makeButton('Play again ↻',()=>runMiniQuiz(titleText,questions,finishText)),makeButton('Choose another game',()=>content.replaceChildren()));
+    say('Fantastic learning! Keep exploring.');return;
+   }
+   const q=questions[i],counter=document.createElement('p'),prompt=document.createElement('p'),opts=document.createElement('div');
+   counter.className='kids-question-count';counter.textContent=`Challenge ${i+1} of ${questions.length}`;
+   prompt.className='kids-prompt';prompt.textContent=q.q;opts.className='kids-options';
+   shuffle(q.o).forEach(answer=>opts.append(makeButton(answer,()=>{
+    if(answer===q.a){correct++;award(`Brilliant! ${q.why} ⭐`);i++;opts.replaceChildren(makeButton(i<questions.length?'Next challenge →':'See your result →',show));}
+    else say('Good try! Look carefully and try again.');
+   })));
+   content.replaceChildren(counter,prompt,opts);
+  };show();
+ }
+ function shapesGame(){
+  runMiniQuiz('Shape Safari',[
+   {q:'Which one is a circle?',o:['⚪ Circle','🔺 Triangle','🟦 Square'],a:'⚪ Circle',why:'A circle is round.'},
+   {q:'Which shape has three sides?',o:['⭐ Star','🔺 Triangle','🟦 Square'],a:'🔺 Triangle',why:'A triangle has three sides.'},
+   {q:'Which shape has four equal sides?',o:['🟦 Square','⚪ Circle','❤️ Heart'],a:'🟦 Square',why:'A square has four equal sides.'},
+   {q:'Which one looks like a rectangle?',o:['▭ Rectangle','⚪ Circle','🔺 Triangle'],a:'▭ Rectangle',why:'A rectangle has four sides and four corners.'},
+   {q:'Which shape has no corners?',o:['⚪ Circle','🔺 Triangle','⭐ Star'],a:'⚪ Circle',why:'A circle has no corners.'}
+  ],'Shape explorer!');
+ }
+ function numbersGame(){
+  runMiniQuiz('Number Train',[
+   {q:'What number comes after 3?',o:['2','4','6'],a:'4',why:'Counting goes 1, 2, 3, 4.'},
+   {q:'How many stars are here? ⭐ ⭐ ⭐ ⭐',o:['3','4','5'],a:'4',why:'There are four stars.'},
+   {q:'What number comes before 6?',o:['5','7','4'],a:'5',why:'Five comes before six.'},
+   {q:'Which group has two balls?',o:['⚽ ⚽','⚽ ⚽ ⚽','⚽'],a:'⚽ ⚽',why:'That group has two balls.'},
+   {q:'Complete the counting: 7, 8, __',o:['9','6','10'],a:'9',why:'Nine comes after eight.'}
+  ],'Number champion!');
+ }
+ function animalsGame(){
+  runMiniQuiz('Animal Homes',[
+   {q:'Where does a fish live?',o:['🌊 Water','🌳 Tree','🏠 Nest'],a:'🌊 Water',why:'Fish live in water.'},
+   {q:'Where does a bird make its home?',o:['🪺 Nest','🕳️ Burrow','🌊 Pond'],a:'🪺 Nest',why:'Many birds build nests.'},
+   {q:'Where does a rabbit often live?',o:['🕳️ Burrow','🌊 Ocean','🌳 Nest'],a:'🕳️ Burrow',why:'Rabbits can live in burrows.'},
+   {q:'Which animal lives in a hive?',o:['🐝 Bee','🐘 Elephant','🐟 Fish'],a:'🐝 Bee',why:'Bees live together in a hive.'},
+   {q:'Which animal lives in the ocean?',o:['🐬 Dolphin','🐄 Cow','🐔 Hen'],a:'🐬 Dolphin',why:'Dolphins live in the sea.'}
+  ],'Animal home expert!');
+ }
  document.querySelectorAll('.kids-game-card[data-game]').forEach(card=>{card.addEventListener('click',e=>{e.preventDefault();startGame(card.dataset.game);});card.setAttribute('aria-label',`${card.querySelector('strong')?.textContent||games[card.dataset.game]} — Play now`);});
  byId('kids-close')?.addEventListener('click',()=>{if(area){area.hidden=true;area.style.display='none';area.setAttribute('aria-hidden','true');}content?.replaceChildren();});
 
@@ -134,7 +180,7 @@ Which basket does it belong in?`;choices.className='kids-options';
  if(canvas&&guide){
   const ctx=canvas.getContext('2d');
   const languages={
-   odia:{script:'Odia script',name:'ଓଡ଼ିଆ',chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଌ','ଏ','ଐ','ଓ','ଔ','ଅଂ','ଅଃ','କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଶ','ଷ','ସ','ହ','ଳ','କ୍ଷ','ଜ୍ଞ']},
+   odia:{script:'Odia script',name:'ଓଡ଼ିଆ',chars:['କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଳ','ଶ','ଷ','ସ','ହ','କ୍ଷ','ଜ୍ଞ','ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଌ','ଏ','ଐ','ଓ','ଔ','ଅଂ','ଅଃ']},
    english:{script:'Latin alphabet',name:'English',chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('')},
    hindi:{script:'Devanagari script (shared with Marathi)',name:'हिन्दी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ']},
    kannada:{script:'Kannada script',name:'ಕನ್ನಡ',chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಌ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ','ಳ','ಕ್ಷ','ಜ್ಞ']},
