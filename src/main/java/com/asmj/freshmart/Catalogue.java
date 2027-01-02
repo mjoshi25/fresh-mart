@@ -59,6 +59,16 @@ interface VendorProductRepo extends MongoRepository<VendorProduct,String>{List<V
  VendorProduct item=products.findById(key).filter(v->p.getName().equals(v.owner)).orElse(null);if(item!=null){item.inStock=available;products.save(item);}
  flash.addFlashAttribute(item==null?"error":"notice",item==null?"Set a price and save the product before changing availability.":"Product availability updated.");return "redirect:/vendor/products";
  }
+ @GetMapping("/store/{registrationNumber}") String storefront(@PathVariable String registrationNumber,Model m){
+  Account vendor=accounts.findByRegistrationNumber(registrationNumber).filter(a->"VENDOR".equals(a.role)).orElse(null);
+  if(vendor==null)return "redirect:/products?storeNotFound";
+  Shop shop=shops.findById(vendor.email).filter(s->"APPROVED".equals(s.status)).orElse(null);
+  if(shop==null)return "redirect:/products?storeNotFound";
+  m.addAttribute("store",shop);
+  m.addAttribute("storeNumber",registrationNumber);
+  m.addAttribute("offers",offers(List.of(shop)));
+  return "storefront";
+ }
  @GetMapping({"/customer/products","/products"}) String customer(Model m,@RequestParam(required=false) String vendorId,@RequestParam(required=false) String vendor){
  if(vendorId!=null&&!vendorId.isBlank()){String number=accounts.findById(vendorId).map(a->a.registrationNumber).orElse("invalid");return "redirect:/products?vendor="+number;}
  if(vendor!=null&&vendor.contains("@")){String number=accounts.findByEmail(vendor).map(a->a.registrationNumber).orElse("invalid");return "redirect:/products?vendor="+number;}

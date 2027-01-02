@@ -70,3 +70,12 @@
 - Active coupons are shown on product cards and in the cart when the selected vendor has opted in.
 - Preserved fixed-amount coupon, minimum subtotal, expiry, vendor participation and checkout code validation rules.
 - Preserved ₹100 minimum order and direct customer-to-vendor payment flow.
+
+
+## Phase 57 – Visit Store storefront
+- Added a Visit Store link to each public product card.
+- Added a public storefront route using the vendor registration number and only approved vendor accounts/stores.
+- Storefront lists all active, in-stock products for that vendor across all supported categories.
+- Added store-local product search and category filters.
+- Preserved product pack/quantity selection, cart add flow and vendor coupon presentation.
+- Storefront does not expose vendor email or private account details.
