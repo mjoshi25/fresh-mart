@@ -300,3 +300,24 @@
 .kids-trace-swatch{width:38px;height:38px;border-radius:50%;background:var(--swatch);border:3px solid #fff;box-shadow:0 0 0 1px #9ba99b;cursor:pointer}
 .kids-trace-swatch.is-selected{outline:3px solid #176b3a;outline-offset:2px}
 .kids-trace-tools [aria-pressed="true"]{box-shadow:0 0 0 2px #176b3a}
+
+
+/* Large, child-friendly letter: use the board rather than leaving a small glyph in its centre. */
+.kids-letter-display .kids-trace-guide #kids-trace-glyph{
+  font-size:270px!important;
+  font-weight:700!important;
+  dominant-baseline:auto!important;
+}
+@media(max-width:600px){
+  .kids-letter-display .kids-trace-guide #kids-trace-glyph{
+    font-size:270px!important;
+  }
+}
+
+/* Per-language alphabet strip: native script letters are visible and selectable. */
+.kids-alphabet-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 7px;color:#176b3a;font-size:clamp(14px,2.5vw,18px)}
+.kids-alphabet-heading span{font-size:.85em;color:#647568;font-weight:500}
+.kids-alphabet-strip{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 3px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.kids-alphabet-letter{flex:0 0 auto;min-width:42px;min-height:44px;padding:5px 9px;border:1px solid #b8c9b9;border-radius:10px;background:#fff;color:#176b3a;font-size:22px;font-weight:700;cursor:pointer}
+.kids-alphabet-letter.is-current{background:#176b3a;color:#fff;border-color:#176b3a;box-shadow:0 0 0 2px #cce4d0}
+.kids-alphabet-letter:focus-visible{outline:3px solid #e4a522;outline-offset:2px}
