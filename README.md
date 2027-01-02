@@ -50,3 +50,23 @@
 - Changed the alphabet selector from a single horizontal row to a responsive multi-row, scrollable grid so final letters are not hidden off-screen.
 - Added Find the Odd One Out and Healthy Food Hero activities, each with short shuffled rounds and feedback.
 - Existing games and manual tracing controls are retained.
+
+
+## Phase 56 – Neighbourhood grocery marketplace
+- Expanded the catalogue to vegetables, fruits, grocery staples, packaged food, dairy, beverages, personal care and household products.
+- Added starter grocery catalogue entries for rice, atta, dals, sugar, salt, cooking oil, tea, coffee, biscuits and detergent.
+- Vendors can request products with the expanded category and unit choices and set prices per kg, litre, pack or item.
+- Customers can select multiple quantities for kg/litre products and multiple packs/units for packaged products.
+- Active coupons are shown on product cards and again in the cart when the selected vendor has opted in.
+- Existing coupon rules are preserved: admin-created fixed-amount discounts, minimum subtotal, expiry, vendor participation, coupon code validation at checkout.
+- Existing ₹100 minimum order and direct customer-to-vendor payment flow remain unchanged.
+
+
+## Phase 56 – Neighbourhood grocery marketplace
+- Expanded catalogue categories to vegetables, fruits, grocery, dairy, packaged food, beverages, personal care and household.
+- Added starter grocery entries: rice, wheat atta, toor dal, moong dal, sugar, salt, cooking oil, tea, coffee, biscuits and detergent.
+- Vendors can request products using expanded category and unit options and set prices per kg, litre, pack or item.
+- Customers can select fractional kg/litre quantities and multiple packs/items.
+- Active coupons are shown on product cards and in the cart when the selected vendor has opted in.
+- Preserved fixed-amount coupon, minimum subtotal, expiry, vendor participation and checkout code validation rules.
+- Preserved ₹100 minimum order and direct customer-to-vendor payment flow.

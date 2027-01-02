@@ -68,3 +68,19 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8p
   .landing-visitor-counter{font-size:.76rem;padding:.38rem .62rem}
   .app-header details.mobile-menu > nav{right:0}
 }
+
+/* Phase 56 grocery marketplace and checkout coupon presentation */
+.offer-discount,.cart-coupon-offers{margin:10px 0;padding:12px;border:1px dashed #e4a83a;border-radius:14px;background:linear-gradient(135deg,#fff9e8,#f3fff1)}
+.offer-discount-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#ffe4a3;color:#704600;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.offer-discount p{margin:5px 0;font-size:.88rem;color:#175b36}
+.offer-discount small,.cart-coupon-offer small{display:block;color:#62746a}
+.cart-coupon-offer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid #ead9a9}
+.cart-coupon-offer strong{color:#176b3a;font-size:1.1rem}
+
+/* Phase 56 grocery marketplace and checkout coupon presentation */
+.offer-discount,.cart-coupon-offers{margin:10px 0;padding:12px;border:1px dashed #e4a83a;border-radius:14px;background:linear-gradient(135deg,#fff9e8,#f3fff1)}
+.offer-discount-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#ffe4a3;color:#704600;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.offer-discount p{margin:5px 0;font-size:.88rem;color:#175b36}
+.offer-discount small,.cart-coupon-offer small{display:block;color:#62746a}
+.cart-coupon-offer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid #ead9a9}
+.cart-coupon-offer strong{color:#176b3a;font-size:1.1rem}
