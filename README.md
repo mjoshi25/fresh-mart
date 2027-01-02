@@ -43,3 +43,10 @@
 - Verified the homepage visitor badge is bound to the shared `totalUniqueVisitors` model attribute.
 - Verified the admin reports view receives and renders the four visitor metrics.
 - Maven is not installed in this environment; Java compilation, MongoDB aggregation/runtime, Thymeleaf rendering and live Android-browser testing remain pending.
+
+
+## Phase 49 — Alphabet completion and kids activities
+- Expanded the native alphabet selector with additional script letters and conjuncts for Odia, Hindi/Marathi, Kannada and Telugu.
+- Changed the alphabet selector from a single horizontal row to a responsive multi-row, scrollable grid so final letters are not hidden off-screen.
+- Added Find the Odd One Out and Healthy Food Hero activities, each with short shuffled rounds and feedback.
+- Existing games and manual tracing controls are retained.

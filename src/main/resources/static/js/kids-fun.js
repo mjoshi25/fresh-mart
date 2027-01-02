@@ -2,7 +2,7 @@
 'use strict';
 function initKidsCorner() {
  const byId=id=>document.getElementById(id);
- const games={memory:'Fruit Memory',count:'Count the Fruits',sort:'Fruit or Veggie?',guess:'Guess the Fruit'};
+ const games={memory:'Fruit Memory',count:'Count the Fruits',sort:'Fruit or Veggie?',guess:'Guess the Fruit',odd:'Find the Odd One Out',healthy:'Healthy Food Hero'};
  const area=byId('kids-play-area'),content=byId('kids-game-content'),title=byId('kids-game-title'),feedback=byId('kids-feedback'),score=byId('kids-score');
  let stars=0, memoryOpen=[], memoryMatched=[], memoryBusy=false, guessIndex=0, sortQueue=[], sortIndex=0;
  const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
@@ -14,7 +14,7 @@ function initKidsCorner() {
   area.hidden=false;area.style.display='block';area.setAttribute('aria-hidden','false');
   title.textContent=games[key];content.replaceChildren();if(score)score.textContent=`⭐ Stars: ${stars}`;
   say('You can do it!');
-  ({memory:memoryGame,count:countGame,sort:sortGame,guess:guessGame})[key]();
+  ({memory:memoryGame,count:countGame,sort:sortGame,guess:guessGame,odd:oddGame,healthy:healthyGame})[key]();
   area.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
  }
  function memoryGame(){
@@ -100,6 +100,33 @@ Which basket does it belong in?`;choices.className='kids-options';
   content.replaceChildren(counter,p,choices);
  }
 
+ function oddGame(){
+  const rounds=shuffle([
+   {items:['🍎','🍌','🍇','🚗'],odd:'🚗',why:'The car is not a fruit.'},
+   {items:['🥕','🥦','🍅','⚽'],odd:'⚽',why:'The ball is not a vegetable.'},
+   {items:['🐶','🐱','🐰','🍊'],odd:'🍊',why:'The orange is food, not an animal.'},
+   {items:['🔺','🟦','⭐','🥭'],odd:'🥭',why:'The mango is not a shape.'},
+   {items:['🚌','🚲','🚗','🍉'],odd:'🍉',why:'The watermelon is not a vehicle.'},
+   {items:['🌞','🌙','⭐','🥕'],odd:'🥕',why:'The carrot is not in the sky.'}
+  ]);let i=0;
+  const show=()=>{if(i>=rounds.length){const p=document.createElement('p');p.className='kids-prompt';p.textContent='🎉 Brilliant spotting! You found every odd one.';content.replaceChildren(p,makeButton('Play again ↻',oddGame),makeButton('Choose another game',()=>content.replaceChildren()));return;}
+   const r=rounds[i],count=document.createElement('p'),prompt=document.createElement('p'),opts=document.createElement('div');count.className='kids-question-count';count.textContent=`Puzzle ${i+1} of ${rounds.length}`;prompt.className='kids-prompt';prompt.textContent='Which picture does not belong?';opts.className='kids-options';
+   shuffle(r.items).forEach(item=>opts.append(makeButton(item,()=>{if(item===r.odd){award(`Yes! ${r.why} ⭐`);i++;opts.replaceChildren(makeButton(i<rounds.length?'Next puzzle →':'See result →',show));}else say('Good try! Look at all four pictures again.');})));content.replaceChildren(count,prompt,opts);
+  };show();
+ }
+ function healthyGame(){
+  const qs=shuffle([
+   {q:'Which is a fruit?',o:['🥭 Mango','🧸 Teddy bear','🚲 Bicycle'],a:'🥭 Mango',why:'Mango is a fruit.'},
+   {q:'Which food helps us grow strong?',o:['🥦 Vegetables','🍬 Only sweets','🥤 Only fizzy drinks'],a:'🥦 Vegetables',why:'Vegetables are part of a balanced diet.'},
+   {q:'What should we do before eating?',o:['🧼 Wash our hands','🛝 Play in mud','🧸 Hide our hands'],a:'🧼 Wash our hands',why:'Clean hands help keep germs away.'},
+   {q:'Which drink is best when you are thirsty?',o:['💧 Water','🧃 Sugary drink','🧋 Sweet shake'],a:'💧 Water',why:'Water is a great everyday drink.'},
+   {q:'Which is a vegetable?',o:['🥕 Carrot','🍇 Grapes','🍍 Pineapple'],a:'🥕 Carrot',why:'Carrot is a vegetable.'},
+   {q:'What should we do with fruits before eating?',o:['🚿 Wash them','🧽 Paint them','🧸 Hide them'],a:'🚿 Wash them',why:'Wash fruit with clean water before eating.'}
+  ]);let i=0;
+  const show=()=>{if(i>=qs.length){const p=document.createElement('p');p.className='kids-prompt';p.textContent='🏅 Healthy Food Hero! You finished the quiz.';content.replaceChildren(p,makeButton('Play again ↻',healthyGame),makeButton('Choose another game',()=>content.replaceChildren()));return;}
+   const q=qs[i],count=document.createElement('p'),prompt=document.createElement('p'),opts=document.createElement('div');count.className='kids-question-count';count.textContent=`Question ${i+1} of ${qs.length}`;prompt.className='kids-prompt';prompt.textContent=q.q;opts.className='kids-options';shuffle(q.o).forEach(a=>opts.append(makeButton(a,()=>{if(a===q.a){award(`Correct! ${q.why} 🌟`);i++;opts.replaceChildren(makeButton(i<qs.length?'Next question →':'See result →',show));}else say('Nice try! Think about what keeps our body healthy.');})));content.replaceChildren(count,prompt,opts);
+  };show();
+ }
  document.querySelectorAll('.kids-game-card[data-game]').forEach(card=>{card.addEventListener('click',e=>{e.preventDefault();startGame(card.dataset.game);});card.setAttribute('aria-label',`${card.querySelector('strong')?.textContent||games[card.dataset.game]} — Play now`);});
  byId('kids-close')?.addEventListener('click',()=>{if(area){area.hidden=true;area.style.display='none';area.setAttribute('aria-hidden','true');}content?.replaceChildren();});
 
@@ -107,12 +134,12 @@ Which basket does it belong in?`;choices.className='kids-options';
  if(canvas&&guide){
   const ctx=canvas.getContext('2d');
   const languages={
-   odia:{script:'Odia script',name:'ଓଡ଼ିଆ',chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଏ','ଐ','ଓ','ଔ','କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଳ','ଶ','ଷ','ସ','ହ']},
+   odia:{script:'Odia script',name:'ଓଡ଼ିଆ',chars:['ଅ','ଆ','ଇ','ଈ','ଉ','ଊ','ଋ','ଌ','ଏ','ଐ','ଓ','ଔ','ଅଂ','ଅଃ','କ','ଖ','ଗ','ଘ','ଙ','ଚ','ଛ','ଜ','ଝ','ଞ','ଟ','ଠ','ଡ','ଢ','ଣ','ତ','ଥ','ଦ','ଧ','ନ','ପ','ଫ','ବ','ଭ','ମ','ଯ','ର','ଲ','ଳ','ଶ','ଷ','ସ','ହ','କ୍ଷ','ଜ୍ଞ']},
    english:{script:'Latin alphabet',name:'English',chars:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split('')},
-   hindi:{script:'Devanagari script (shared with Marathi)',name:'हिन्दी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']},
-   kannada:{script:'Kannada script',name:'ಕನ್ನಡ',chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ']},
-   telugu:{script:'Telugu script',name:'తెలుగు',chars:['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','క','ఖ','గ','ఘ','ఙ','చ','ఛ','జ','ఝ','ఞ','ట','ఠ','డ','ఢ','ణ','త','థ','ద','ధ','న','ప','ఫ','బ','భ','మ','య','ర','ల','వ','శ','ష','స','హ']},
-   marathi:{script:'Devanagari script (shared with Hindi)',name:'मराठी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह']}
+   hindi:{script:'Devanagari script (shared with Marathi)',name:'हिन्दी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ']},
+   kannada:{script:'Kannada script',name:'ಕನ್ನಡ',chars:['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಌ','ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ','ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ','ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ','ಷ','ಸ','ಹ','ಳ','ಕ್ಷ','ಜ್ಞ']},
+   telugu:{script:'Telugu script',name:'తెలుగు',chars:['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','ఌ','క','ఖ','గ','ఘ','ఙ','చ','ఛ','జ','ఝ','ఞ','ట','ఠ','డ','ఢ','ణ','త','థ','ద','ధ','న','ప','ఫ','బ','భ','మ','య','ర','ల','వ','శ','ష','స','హ','ళ','ఱ','క్ష','జ్ఞ']},
+   marathi:{script:'Devanagari script (shared with Hindi)',name:'मराठी',chars:['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ','अं','अः','क','ख','ग','घ','ङ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','ष','स','ह','क्ष','त्र','ज्ञ']}
   };
   const words={
 odia:[["🐍", "ଅଜଗର", "Python", "ଅ"], ["🥭", "ଆମ୍ବ", "Mango", "ଆ"], ["🧱", "ଇଟା", "Brick", "ଇ"], ["🎋", "ଈଖୁ", "Sugarcane", "ଈ"], ["🐪", "ଉଠ", "Camel", "ଉ"], ["🧶", "ଊନ", "Wool", "ଊ"], ["🧘", "ଋଷି", "Sage", "ଋ"], ["🫚", "ଏଲାଚି", "Cardamom", "ଏ"], ["🐘", "ଐରାବତ", "Mythical elephant", "ଐ"], ["🧣", "ଓଢ଼ଣୀ", "Scarf", "ଓ"], ["💊", "ଔଷଧ", "Medicine", "ଔ"], ["🍌", "କଦଳୀ", "Banana", "କ"], ["🛏️", "ଖଟ", "Bed", "ଖ"], ["🐄", "ଗାଈ", "Cow", "ଗ"], ["🔔", "ଘଣ୍ଟା", "Bell", "ଘ"], ["🔤", "ଙକାର", "Letter sound practice", "ଙ"], ["🛞", "ଚକ", "Wheel", "ଚ"], ["☂️", "ଛତା", "Umbrella", "ଛ"], ["🚢", "ଜାହାଜ", "Ship", "ଜ"], ["🏞️", "ଝରଣା", "Waterfall", "ଝ"], ["🔤", "ଞକାର", "Letter sound practice", "ଞ"], ["🍅", "ଟମାଟୋ", "Tomato", "ଟ"], ["🐇", "ଠେକୁଆ", "Rabbit", "ଠ"], ["🚣", "ଡଙ୍ଗା", "Boat", "ଡ"], ["🥁", "ଢୋଲ", "Drum", "ଢ"], ["🔤", "ଣକାର", "Letter sound practice", "ଣ"], ["⭐", "ତାରା", "Star", "ତ"], ["🍽️", "ଥାଳି", "Plate", "ଥ"], ["🪔", "ଦୀପ", "Lamp", "ଦ"], ["🏹", "ଧନୁ", "Bow", "ଧ"], ["🥥", "ନଡ଼ିଆ", "Coconut", "ନ"], ["🪷", "ପଦ୍ମ", "Lotus", "ପ"], ["🌸", "ଫୁଲ", "Flower", "ଫ"], ["📘", "ବହି", "Book", "ବ"], ["🐻", "ଭାଲୁ", "Bear", "ଭ"], ["🐟", "ମାଛ", "Fish", "ମ"], ["🚗", "ଯାନ", "Vehicle", "ଯ"], ["🛺", "ରଥ", "Chariot", "ର"], ["🍋", "ଲେମ୍ବୁ", "Lemon", "ଲ"], ["🔤", "ଳକାର", "Letter sound practice", "ଳ"], ["🐚", "ଶଙ୍ଖ", "Conch", "ଶ"], ["⬡", "ଷଟ୍କୋଣ", "Hexagon", "ଷ"], ["🍎", "ସେଓ", "Apple", "ସ"], ["🐘", "ହାତୀ", "Elephant", "ହ"]],
