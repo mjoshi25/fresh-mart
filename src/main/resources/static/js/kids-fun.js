@@ -4,7 +4,7 @@ function initKidsCorner() {
  const byId=id=>document.getElementById(id);
  const games={memory:'Fruit Memory',count:'Count the Fruits',sort:'Fruit or Veggie?',guess:'Guess the Fruit'};
  const area=byId('kids-play-area'),content=byId('kids-game-content'),title=byId('kids-game-title'),feedback=byId('kids-feedback'),score=byId('kids-score');
- let stars=0, memoryOpen=[], memoryMatched=[], memoryBusy=false, guessIndex=0;
+ let stars=0, memoryOpen=[], memoryMatched=[], memoryBusy=false, guessIndex=0, sortQueue=[], sortIndex=0;
  const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
  const say=s=>{if(feedback)feedback.textContent=s;};
  const award=s=>{stars++;if(score)score.textContent=`⭐ Stars: ${stars}`;say(s);};
@@ -27,11 +27,35 @@ function initKidsCorner() {
   const n=2+Math.floor(Math.random()*5),p=document.createElement('p'),choices=document.createElement('div');p.className='kids-prompt';p.textContent=`How many apples can you count? ${'🍎 '.repeat(n)}`;choices.className='kids-options';
   shuffle([...new Set([n,Math.max(1,n-1),Math.min(7,n+1),1+Math.floor(Math.random()*7)])]).slice(0,3).forEach(v=>choices.append(makeButton(String(v),()=>v===n?award('That’s right! Excellent counting! 🌟'):say('Good try! Count the apples once more.'))));content.append(p,choices);
  }
- function sortGame(){
-  const items=[{e:'🍌',n:'Banana',k:'fruit'},{e:'🥕',n:'Carrot',k:'veggie'},{e:'🍎',n:'Apple',k:'fruit'},{e:'🥦',n:'Broccoli',k:'veggie'},{e:'🍇',n:'Grapes',k:'fruit'},{e:'🍅',n:'Tomato',k:'veggie'}],item=shuffle(items)[0];
-  const p=document.createElement('p'),choices=document.createElement('div');p.className='kids-prompt';p.textContent=`Where does ${item.e} ${item.n} belong?`;choices.className='kids-options';
-  const check=k=>{if(k===item.k){award(`Correct! ${item.n} belongs in that basket!`);choices.replaceChildren(makeButton('Next food →',sortGame));}else say('Almost! Have another try.');};
-  choices.append(makeButton('🍎 Fruit basket',()=>check('fruit')),makeButton('🥕 Vegetable basket',()=>check('veggie')));content.append(p,choices);
+ function sortGame(newRound=true){
+  // One shuffled round: every item appears once, so children do not see repeats until replay.
+  const items=[
+   {e:'🍌',n:'Banana',k:'fruit'},{e:'🥕',n:'Carrot',k:'veggie'},
+   {e:'🍎',n:'Apple',k:'fruit'},{e:'🥦',n:'Broccoli',k:'veggie'},
+   {e:'🍇',n:'Grapes',k:'fruit'},{e:'🥔',n:'Potato',k:'veggie'},
+   {e:'🍊',n:'Orange',k:'fruit'},{e:'🥬',n:'Cabbage',k:'veggie'},
+   {e:'🍓',n:'Strawberry',k:'fruit'},{e:'🧅',n:'Onion',k:'veggie'},
+   {e:'🥭',n:'Mango',k:'fruit'},{e:'🌽',n:'Corn',k:'veggie'}
+  ];
+  if(newRound){sortQueue=shuffle(items);sortIndex=0;}
+  if(sortIndex>=sortQueue.length){
+   const done=document.createElement('p');done.className='kids-prompt';done.textContent=`🎉 Great sorting! You completed all ${sortQueue.length} foods.`;
+   content.replaceChildren(done,makeButton('Play again ↻',()=>sortGame(true)),makeButton('Choose another game',()=>{content.replaceChildren();say('Choose a game to play again!');}));
+   say('Amazing! Every food was sorted once.');return;
+  }
+  const item=sortQueue[sortIndex],p=document.createElement('p'),counter=document.createElement('p'),choices=document.createElement('div');
+  counter.className='kids-question-count';counter.textContent=`Food ${sortIndex+1} of ${sortQueue.length}`;
+  p.className='kids-prompt';p.textContent=`${item.e}  ${item.n}
+Which basket does it belong in?`;choices.className='kids-options';
+  const check=k=>{
+   if(k!==item.k){say('Good try! Have another look and choose a basket.');return;}
+   award(`Correct! ${item.n} goes in the ${item.k==='fruit'?'fruit':'vegetable'} basket!`);
+   sortIndex++;
+   choices.replaceChildren(makeButton(sortIndex<sortQueue.length?'Next food →':'See your result →',()=>sortGame(false)));
+   counter.textContent=`Food ${sortIndex} of ${sortQueue.length} completed`;
+  };
+  choices.append(makeButton('🍎 Fruit basket',()=>check('fruit')),makeButton('🥕 Vegetable basket',()=>check('veggie')));
+  content.replaceChildren(counter,p,choices);
  }
  function guessGame(){
   const qs=[
