@@ -19,7 +19,7 @@ function initKidsCorner() {
  }
  function memoryGame(){
   memoryOpen=[];memoryMatched=[];memoryBusy=false;
-  const fruits=shuffle(['🍎','🍌','🍇','🍊','🍎','🍌','🍇','🍊']);const grid=document.createElement('div');grid.className='kids-memory-grid';
+  const fruits=shuffle(['🍎','🍌','🍇','🍊','🥭','🍉','🍎','🍌','🍇','🍊','🥭','🍉']);const grid=document.createElement('div');grid.className='kids-memory-grid';
   fruits.forEach((fruit,i)=>{const b=makeButton('❔',()=>{if(memoryBusy||memoryMatched.includes(i)||memoryOpen.some(x=>x.i===i))return;b.textContent=fruit;b.classList.remove('is-hidden');memoryOpen.push({i,fruit,b});if(memoryOpen.length===2){const [a,c]=memoryOpen;if(a.fruit===c.fruit){memoryMatched.push(a.i,c.i);memoryOpen=[];award('Great match! ⭐');if(memoryMatched.length===fruits.length)say('Wonderful! You matched every fruit! 🎉');}else{memoryBusy=true;say('Not a match yet. Try again!');setTimeout(()=>{[a,c].forEach(x=>{x.b.textContent='❔';x.b.classList.add('is-hidden');});memoryOpen=[];memoryBusy=false;},750);}}},'kids-memory-card is-hidden');grid.append(b);});
   content.append(grid);say('Tap two cards to find matching fruits.');
  }
@@ -34,10 +34,48 @@ function initKidsCorner() {
   choices.append(makeButton('🍎 Fruit basket',()=>check('fruit')),makeButton('🥕 Vegetable basket',()=>check('veggie')));content.append(p,choices);
  }
  function guessGame(){
-  const qs=[{e:'🍌',clue:'I am yellow and monkeys are often shown eating me.',a:'Banana',o:['Banana','Apple','Grapes']},{e:'🍉',clue:'I am green outside and red inside.',a:'Watermelon',o:['Orange','Watermelon','Pineapple']},{e:'🍍',clue:'I have a spiky crown and sweet golden inside.',a:'Pineapple',o:['Mango','Pineapple','Guava']},{e:'🍇',clue:'I grow in bunches and can be green or purple.',a:'Grapes',o:['Grapes','Papaya','Banana']}],q=qs[guessIndex%qs.length];
-  const p=document.createElement('p'),choices=document.createElement('div');p.className='kids-prompt';p.textContent=`${q.e} ${q.clue}`;choices.className='kids-options';
-  shuffle(q.o).forEach(a=>choices.append(makeButton(a,()=>{if(a===q.a){award(`Yes! It is ${q.a}! 🎉`);guessIndex++;choices.replaceChildren(makeButton('Next clue →',guessGame));}else say('Nice try! Read the clue and guess again.');})));content.replaceChildren(p,choices);
+  const qs=[
+   {e:'🍌',clue:'I am long, yellow and soft inside.',a:'Banana',o:['Banana','Apple','Grapes']},
+   {e:'🍉',clue:'I am large, green outside and red inside with black seeds.',a:'Watermelon',o:['Papaya','Watermelon','Guava']},
+   {e:'🍍',clue:'I have a spiky crown and a rough, patterned skin.',a:'Pineapple',o:['Mango','Pineapple','Orange']},
+   {e:'🍇',clue:'I grow in bunches and can be green or purple.',a:'Grapes',o:['Grapes','Papaya','Banana']},
+   {e:'🥭',clue:'I am a sweet, juicy summer fruit, often called the king of fruits.',a:'Mango',o:['Mango','Pear','Lemon']},
+   {e:'🍎',clue:'I can be red or green and people say I keep the doctor away.',a:'Apple',o:['Guava','Apple','Plum']},
+   {e:'🍊',clue:'I am round, orange-coloured and full of juicy segments.',a:'Orange',o:['Orange','Pineapple','Coconut']},
+   {e:'🍓',clue:'I am a small red fruit with tiny seeds on the outside.',a:'Strawberry',o:['Cherry','Strawberry','Lychee']},
+   {e:'🍐',clue:'I am sweet, juicy and shaped wider at the bottom.',a:'Pear',o:['Pear','Lime','Peach']},
+   {e:'🍑',clue:'I am soft, fuzzy and have a large stone inside.',a:'Peach',o:['Plum','Peach','Apple']},
+   {e:'🍒',clue:'I am a small red fruit that often grows in pairs on a stem.',a:'Cherry',o:['Cherry','Date','Fig']},
+   {e:'🥥',clue:'I have a hard brown shell and white flesh with water inside.',a:'Coconut',o:['Coconut','Melon','Avocado']},
+   {e:'🍋',clue:'I am yellow, sour and often used to make lemonade.',a:'Lemon',o:['Mango','Lemon','Papaya']},
+   {e:'🥝',clue:'I am brown and fuzzy outside, with green flesh and tiny black seeds.',a:'Kiwi',o:['Kiwi','Guava','Pear']},
+   {e:'🍈',clue:'I have a pale green, sweet and juicy inside.',a:'Melon',o:['Melon','Lemon','Cherry']},
+   {e:'🫐',clue:'I am a tiny blue-purple berry.',a:'Blueberry',o:['Blackberry','Blueberry','Raspberry']},
+   {e:'🍅',clue:'I am often used in salads and sauces. I am botanically a fruit.',a:'Tomato',o:['Carrot','Tomato','Potato']},
+   {e:'🥑',clue:'I have green creamy flesh and one large seed.',a:'Avocado',o:['Avocado','Apple','Orange']},
+   {e:'🍈',clue:'My name starts with P. I have orange flesh and many black seeds.',a:'Papaya',o:['Pineapple','Papaya','Peach']},
+   {e:'🍒',clue:'I am a small, dark red fruit with a single hard stone.',a:'Cherry',o:['Cherry','Grape','Lemon']},
+   {e:'🫒',clue:'I am a small oval fruit, often green or black, used to make oil.',a:'Olive',o:['Olive','Plum','Date']},
+   {e:'🍍',clue:'I grow close to the ground and my name begins with P.',a:'Pineapple',o:['Pineapple','Banana','Kiwi']},
+   {e:'🍏',clue:'I am crisp, round and green.',a:'Green apple',o:['Green apple','Lime','Guava']},
+   {e:'🍇',clue:'I can be dried to make raisins.',a:'Grapes',o:['Grapes','Watermelon','Peach']}
+  ];
+  if(guessIndex>=qs.length){
+    const p=document.createElement('p');p.className='kids-prompt';p.textContent=`🎉 You completed all ${qs.length} fruit questions!`;
+    const again=makeButton('Play again ↻',()=>{guessIndex=0;guessGame();});
+    const done=makeButton('Choose another game',()=>{content.replaceChildren();say('Choose a game to play again!');});
+    content.replaceChildren(p,again,done);say('Amazing work! You finished the fruit quiz.');return;
+  }
+  const q=qs[guessIndex],p=document.createElement('p'),choices=document.createElement('div'),counter=document.createElement('p');
+  counter.className='kids-question-count';counter.textContent=`Question ${guessIndex+1} of ${qs.length}`;
+  p.className='kids-prompt';p.textContent=`${q.e} ${q.clue}`;choices.className='kids-options';
+  shuffle(q.o).forEach(a=>choices.append(makeButton(a,()=>{
+    if(a===q.a){award(`Correct! ${q.a}! 🎉`);guessIndex++;choices.replaceChildren(makeButton(guessIndex<qs.length?'Next question →':'See your result →',guessGame));}
+    else {say('Good try! Think about the clue and choose again.');}
+  })));
+  content.replaceChildren(counter,p,choices);
  }
+
  document.querySelectorAll('.kids-game-card[data-game]').forEach(card=>{card.addEventListener('click',e=>{e.preventDefault();startGame(card.dataset.game);});card.setAttribute('aria-label',`${card.querySelector('strong')?.textContent||games[card.dataset.game]} — Play now`);});
  byId('kids-close')?.addEventListener('click',()=>{if(area){area.hidden=true;area.style.display='none';area.setAttribute('aria-hidden','true');}content?.replaceChildren();});
 

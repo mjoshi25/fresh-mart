@@ -20,3 +20,12 @@
 - Homepage IDs and script reference checked against JavaScript event bindings.
 - ZIP integrity checked.
 - Maven is not installed in the build environment; Maven packaging and live browser/device testing have not been completed.
+
+
+## Website visitor counter
+- A compact **Visitors** count is displayed in the shared top header across pages.
+- Counts unique browser identifiers recorded since the feature is deployed; it is not a historical count from before deployment.
+- A random first-party `asmj_visitor` cookie is used (up to one year). A new visit session is counted after 30 minutes of inactivity.
+- Raw IP addresses are not stored. Admin routes, static assets and health checks are excluded.
+- Clearing cookies or switching browser/device may count the same person again. The counter is an approximate browser count, not verified human identities.
+- Visitor records are stored in MongoDB collection `visitor_records`.

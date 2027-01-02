@@ -321,3 +321,5 @@
 .kids-alphabet-letter{flex:0 0 auto;min-width:42px;min-height:44px;padding:5px 9px;border:1px solid #b8c9b9;border-radius:10px;background:#fff;color:#176b3a;font-size:22px;font-weight:700;cursor:pointer}
 .kids-alphabet-letter.is-current{background:#176b3a;color:#fff;border-color:#176b3a;box-shadow:0 0 0 2px #cce4d0}
 .kids-alphabet-letter:focus-visible{outline:3px solid #e4a522;outline-offset:2px}
+
+.kids-question-count{margin:8px 0;color:#176b3a;font-weight:800;font-size:1rem}
