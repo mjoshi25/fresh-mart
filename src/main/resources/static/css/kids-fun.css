@@ -399,3 +399,20 @@
 .kids-alphabet-group .kids-alphabet-letter{
   flex:0 0 auto;
 }
+
+
+/* Phase 55: fit the enlarged Odia glyph inside the taller SVG viewBox. */
+.kids-letter-display .kids-trace-guide{
+  overflow:visible!important;
+  preserveAspectRatio:xMidYMid meet;
+}
+.kids-letter-display .kids-trace-guide #kids-trace-glyph{
+  font-size:285px!important;
+  dominant-baseline:auto!important;
+}
+@media(min-width:601px){
+  .kids-letter-display .kids-trace-guide #kids-trace-glyph{font-size:300px!important}
+}
+@media(max-width:600px){
+  .kids-letter-display .kids-trace-guide #kids-trace-glyph{font-size:265px!important}
+}
