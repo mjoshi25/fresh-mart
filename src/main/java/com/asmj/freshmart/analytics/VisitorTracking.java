@@ -60,31 +60,6 @@ class VisitorTrackingFilter extends OncePerRequestFilter {
     }
 }
 
-@Component
-class VisitorStatsService {
-    private final MongoTemplate mongo;
-    VisitorStatsService(MongoTemplate mongo) { this.mongo = mongo; }
-
-    void record(String visitorId) {
-        Instant now = Instant.now();
-        Query query = Query.query(Criteria.where("id").is(visitorId));
-        VisitorRecord current = mongo.findOne(query, VisitorRecord.class);
-        Update update = new Update().set("lastSeenAt", now);
-        if (current == null) {
-            update.setOnInsert("firstSeenAt", now).setOnInsert("lastVisitAt", now).inc("visitSessions", 1);
-        } else if (current.lastVisitAt == null || Duration.between(current.lastVisitAt, now).compareTo(Duration.ofMinutes(30)) >= 0) {
-            update.set("lastVisitAt", now).inc("visitSessions", 1);
-        }
-        try {
-            mongo.upsert(query, update, VisitorRecord.class);
-        } catch (org.springframework.dao.DuplicateKeyException concurrentFirstVisit) {
-            // Two tabs can arrive together with the same new cookie. Keep the request successful.
-            mongo.updateFirst(query, new Update().set("lastSeenAt", now), VisitorRecord.class);
-        }
-    }
-
-    long totalUniqueVisitors() { return mongo.count(new Query(), VisitorRecord.class); }
-}
 
 @org.springframework.data.mongodb.core.mapping.Document(collection = "visitor_records")
 class VisitorRecord {

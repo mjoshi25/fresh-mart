@@ -8,19 +8,24 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Controller;
+import com.asmj.freshmart.analytics.VisitorStatsService;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller class Reports {
  static final ZoneId ZONE=ZoneId.of("Asia/Kolkata");
- final MongoTemplate db;
- Reports(MongoTemplate db){this.db=db;}
+ final MongoTemplate db; final VisitorStatsService visitors;
+ Reports(MongoTemplate db, VisitorStatsService visitors){this.db=db;this.visitors=visitors;}
  record VendorRow(String name,long orders,BigDecimal sales,BigDecimal commission){}
  static BigDecimal sum(List<FreshOrder> rows,java.util.function.Function<FreshOrder,BigDecimal> field){return rows.stream().map(field).filter(Objects::nonNull).reduce(BigDecimal.ZERO,BigDecimal::add);}
  @GetMapping("/admin/reports") String report(@RequestParam(required=false) String from,@RequestParam(required=false) String to,Model m){
   LocalDate end=LocalDate.now(ZONE), start=end.minusDays(29);
   try{if(from!=null&&!from.isBlank())start=LocalDate.parse(from);if(to!=null&&!to.isBlank())end=LocalDate.parse(to);if(start.isAfter(end)||end.isAfter(LocalDate.now(ZONE))||start.isBefore(end.minusDays(365)))throw new IllegalArgumentException();}catch(IllegalArgumentException e){m.addAttribute("error","Choose a valid date range within the last 366 days.");start=LocalDate.now(ZONE).minusDays(29);end=LocalDate.now(ZONE);}
   m.addAttribute("from",start);m.addAttribute("to",end);
+  m.addAttribute("uniqueVisitors",visitors.totalUniqueVisitors());
+  m.addAttribute("visitSessions",visitors.totalVisitSessions());
+  m.addAttribute("todayVisitors",visitors.todayUniqueVisitors());
+  m.addAttribute("activeVisitors",visitors.activeVisitors());
   Query query=Query.query(Criteria.where("created").gte(start.atStartOfDay(ZONE).toInstant()).lt(end.plusDays(1).atStartOfDay(ZONE).toInstant())).limit(10001);
   List<FreshOrder> all=db.find(query,FreshOrder.class);
   if(all.size()>10000){m.addAttribute("error","This range contains more than 10,000 orders. Choose a shorter date range.");all=List.of();}

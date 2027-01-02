@@ -29,3 +29,17 @@
 - Raw IP addresses are not stored. Admin routes, static assets and health checks are excluded.
 - Clearing cookies or switching browser/device may count the same person again. The counter is an approximate browser count, not verified human identities.
 - Visitor records are stored in MongoDB collection `visitor_records`.
+
+## Phase 47 — Mobile navigation and visitor analytics
+- Fixed the mobile dropdown layout by overriding inherited navigation flex distribution; menu links now stack in a compact, scrollable panel with consistent touch targets instead of being spaced across a tall panel.
+- Preserved the existing role-specific customer, vendor and admin navigation links.
+- Added the same unique visitor count to the public landing-page header; it uses the existing shared visitor model value, not a second counter.
+- Expanded the admin Reports and Analytics page with unique browsers, total visit sessions, first-time visitors today, and visitors active in the last five minutes.
+- Session count increments after 30 minutes of inactivity. The active count is an approximate recent-browser activity metric, not a real-time connected-user count.
+- Visitor analytics remain first-party and do not store raw IP addresses.
+
+## Phase 47 verification status
+- ZIP integrity and static source checks passed.
+- Verified the homepage visitor badge is bound to the shared `totalUniqueVisitors` model attribute.
+- Verified the admin reports view receives and renders the four visitor metrics.
+- Maven is not installed in this environment; Java compilation, MongoDB aggregation/runtime, Thymeleaf rendering and live Android-browser testing remain pending.
