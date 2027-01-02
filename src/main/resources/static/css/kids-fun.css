@@ -364,3 +364,11 @@
 @media(max-width:360px){
  .kids-letter-display .kids-trace-guide #kids-trace-glyph{font-size:270px!important}
 }
+
+/* Phase 53: Odia vowels, signs and consonants are presented as separate learning groups. */
+.kids-alphabet-group{width:100%;margin:0 0 14px}
+.kids-alphabet-group-title{margin:8px 0 9px;color:#176b3a;font-size:1rem;font-weight:750;letter-spacing:.01em}
+.kids-alphabet-group-grid{display:flex;flex-wrap:wrap;gap:8px}
+.kids-alphabet-group .kids-alphabet-letter{min-width:48px;min-height:48px;font-size:1.35rem;font-weight:700}
+.kids-alphabet-group .kids-alphabet-letter.is-current{background:#176b3a;color:#fff;border-color:#176b3a}
+@media(max-width:600px){.kids-alphabet-group .kids-alphabet-letter{min-width:46px;min-height:48px;font-size:1.3rem}}
