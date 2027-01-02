@@ -372,3 +372,30 @@
 .kids-alphabet-group .kids-alphabet-letter{min-width:48px;min-height:48px;font-size:1.35rem;font-weight:700}
 .kids-alphabet-group .kids-alphabet-letter.is-current{background:#176b3a;color:#fff;border-color:#176b3a}
 @media(max-width:600px){.kids-alphabet-group .kids-alphabet-letter{min-width:46px;min-height:48px;font-size:1.3rem}}
+
+
+/* Phase 54: prevent alphabet rows from being clipped inside a nested scroll box. */
+.kids-alphabet-strip{
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  overflow-y:visible!important;
+  overflow-x:visible!important;
+  contain: none!important;
+  padding-bottom:14px;
+}
+.kids-alphabet-group,
+.kids-alphabet-group-grid{
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+.kids-alphabet-group-grid{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.kids-alphabet-group .kids-alphabet-letter{
+  flex:0 0 auto;
+}
